@@ -101,12 +101,18 @@ export default function About() {
 
           <div className="card-minimal divide-y-2 divide-ink/15 dark:divide-white/15">
             {DETAILS.map(({ icon: DetailIcon, label, value, href }) => (
-              <div key={label} className="flex items-center gap-3 px-6 py-3.5">
-                <DetailIcon className="h-4 w-4 shrink-0 text-ink/70 dark:text-white/70" />
-                <span className="w-20 shrink-0 font-mono text-[11px] uppercase tracking-wider text-ink/60 dark:text-white/60">
+              <div
+                key={label}
+                className="flex items-start gap-3 px-5 py-3.5 sm:items-center sm:px-6"
+              >
+                <DetailIcon className="mt-0.5 h-4 w-4 shrink-0 text-ink/70 dark:text-white/70 sm:mt-0" />
+                {/* A fixed label column leaves ~104px for the value at 320px,
+                    which is narrower than the email. Stack on phones. */}
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-ink/60 dark:text-white/60 sm:w-20 sm:shrink-0">
                   {label}
                 </span>
-                <span className="min-w-0 break-words font-mono text-xs text-ink dark:text-white">
+                <span className="min-w-0 break-all font-mono text-xs text-ink dark:text-white">
                   {href ? (
                     <a
                       href={href}
@@ -120,6 +126,7 @@ export default function About() {
                     value
                   )}
                 </span>
+                </div>
               </div>
             ))}
           </div>

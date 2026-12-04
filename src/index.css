@@ -64,6 +64,10 @@
   }
 
   body {
+    overflow-x: clip;
+  }
+
+  body {
     margin: 0;
     background-color: var(--page);
     color: var(--text);
@@ -165,6 +169,15 @@
     color: #ffffff;
   }
 
+  /* 100vh on iOS Safari measures the viewport BEHIND the dynamic
+     toolbar, so a 100vh hero pushes its own content below the fold.
+     svh is the small-viewport height; the plain vh line stays as a
+     fallback for browsers without svh support. */
+  .hero-shell {
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+
   /* ── Rotating hero headline ──
      Courier New advances a fixed 0.6em per character, so the width of
      the longest role is fully predictable. This clamp is tuned so that
@@ -172,7 +185,12 @@
      320px up, capping at 6rem — which is why the headline can swap
      words without ever reflowing. Keep them in sync if roles get longer. */
   .hero-role {
-    font-size: clamp(1.5rem, 7.2vw, 6rem);
+    /* Sized so the longest role still fits on one line at 320px even
+       when the platform monospace is wider than Courier New's 0.600em
+       advance (Android has no Courier New and substitutes). The old
+       7.2vw/1.5rem left 13px of headroom and clipped on narrow phones,
+       because `nowrap` means overflow instead of reflow. */
+    font-size: clamp(1.25rem, 6.6vw, 6rem);
     line-height: 1.08;
     white-space: nowrap;
   }

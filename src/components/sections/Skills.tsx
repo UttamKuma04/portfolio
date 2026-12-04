@@ -29,8 +29,10 @@ function TechTile({ name }: { name: string }) {
       <div className="tech-tile h-[72px] w-[72px]">
         <TechIcon name={name} className="h-8 w-8" />
       </div>
-      {/* Fixed label height keeps tiles aligned when a name wraps. */}
-      <span className="flex h-8 items-start justify-center text-center font-mono text-[11px] leading-tight text-secondary-light dark:text-white/75">
+      {/* w-full is load-bearing: without it the span sizes to max-content
+          and long names like "Django REST Framework" spill past the 108px
+          tile onto their neighbours. Fixed height keeps tiles aligned. */}
+      <span className="h-8 w-full overflow-hidden break-words text-center font-mono text-[11px] leading-tight text-secondary-light dark:text-white/75">
         {name}
       </span>
     </div>

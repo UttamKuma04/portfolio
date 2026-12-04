@@ -30,7 +30,7 @@ export default function Hero() {
       /* Top padding must clear the fixed h-16 (64px) navbar and then add
          breathing room on top of it — otherwise the headline renders
          underneath the nav rather than below it. */
-      className="relative flex min-h-screen items-center justify-center px-6 pb-16 pt-28 sm:px-8 sm:pt-32 lg:px-16 xl:px-24"
+      className="hero-shell relative flex items-center justify-center px-6 pb-16 pt-28 sm:px-8 sm:pt-32 lg:px-16 xl:px-24"
     >
       {/* Faint 2px grid, echoing the border language */}
       <div
