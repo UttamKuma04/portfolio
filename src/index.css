@@ -1,0 +1,284 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   Mono-brutalist design system.
+   Signature traits: everything set in Courier New, 2px ink
+   borders, hard zero-blur offset shadows, and a tactile press
+   where the element sinks into its own shadow.
+   ============================================================ */
+:root {
+  /* Bare HSL triplets so Tailwind can inject an alpha channel for
+     opacity modifiers (text-ink/70). A raw `var(--x)` colour cannot be
+     split, and Tailwind 3 silently emits nothing for those utilities. */
+  --page-hsl: 0 0% 100%;
+  --ink-hsl: 206 52% 21%;    /* borders + hard shadows */
+  --sky-hsl: 207 100% 79%;   /* card fill, button hover */
+
+  /* Resolved forms, for use directly in plain CSS below. */
+  --page: hsl(var(--page-hsl));
+  --ink: hsl(var(--ink-hsl));
+  --sky: hsl(var(--sky-hsl));
+  --primary: #1e3a8a;        /* links, accents */
+  --text: #374151;
+  --text-light: #4b5563;
+  --rule: rgba(55, 65, 81, 0.12);
+
+  --shadow-color: var(--ink);
+  --card-bg: var(--sky);
+  --btn-bg: #ffffff;
+  --tile-bg: #f3f4f6;
+  --btn-bg-hover: var(--sky);
+}
+
+.dark {
+  --page-hsl: 221 39% 11%;
+  --ink-hsl: 0 0% 100%;
+  --sky-hsl: 217 19% 27%;
+
+  --page: hsl(var(--page-hsl));
+  --ink: hsl(var(--ink-hsl));
+  --sky: hsl(var(--sky-hsl));
+  --primary: #96cfff;
+  --text: #ffffff;
+  --text-light: rgba(255, 255, 255, 0.85);
+  --rule: rgba(255, 255, 255, 0.12);
+
+  --shadow-color: #ffffff;
+  --card-bg: #1f2937;
+  --btn-bg: #1f2937;
+  --tile-bg: #1f2937;
+  --btn-bg-hover: #374151;
+}
+
+@layer base {
+  /* The defining typographic choice: monospace for the whole page. */
+  * {
+    font-family: "Courier New", Courier, monospace;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--page);
+    color: var(--text);
+    line-height: inherit;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--sky);
+    color: var(--ink);
+  }
+}
+
+@layer components {
+  /* ── The card: ink border + hard shadow, sinks when pressed ── */
+  .card-minimal {
+    border: 2px solid var(--ink);
+    background: var(--card-bg);
+    border-radius: 1rem;
+    box-shadow: 0 4px 0 var(--shadow-color);
+    transform: translateY(0);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    overflow: hidden;
+  }
+  .card-minimal:hover {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--shadow-color);
+  }
+  .card-minimal:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 var(--shadow-color);
+  }
+
+  /* A flat variant for surfaces that shouldn't read as pressable. */
+  .card-flat {
+    border: 2px solid var(--ink);
+    background: var(--card-bg);
+    border-radius: 1rem;
+    overflow: hidden;
+  }
+
+  /* ── The button: same press mechanic as the card ──
+     The reference drives this with `top`, but `top` is a layout
+     property: on a positioned element that also sets `bottom`
+     (a fixed back-to-top button, say) `top: 0` stretches the
+     element across the viewport instead of nudging it. `transform`
+     is visually identical here and safe at any position. */
+  .btn-outline,
+  .btn-float {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 2px solid var(--ink);
+    background: var(--btn-bg);
+    color: var(--text);
+    border-radius: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    box-shadow: 0 4px 0 var(--shadow-color);
+    transform: translateY(0);
+    transition: background 0.15s ease, transform 0.15s ease,
+      box-shadow 0.15s ease, color 0.15s ease;
+    cursor: pointer;
+  }
+  .btn-outline:hover,
+  .btn-float:hover {
+    background: var(--btn-bg-hover);
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--shadow-color);
+  }
+  .btn-outline:active,
+  .btn-float:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 var(--shadow-color);
+  }
+
+  /* Square variant for icon-only floating controls. */
+  .btn-float {
+    padding: 0.75rem;
+  }
+
+  .btn-outline.btn-sm {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  /* Filled variant for the single primary action per view. */
+  .btn-solid {
+    background: var(--sky);
+    color: var(--ink);
+  }
+  .dark .btn-solid {
+    background: #374151;
+    color: #ffffff;
+  }
+
+  /* ── Rotating hero headline ──
+     Courier New advances a fixed 0.6em per character, so the width of
+     the longest role is fully predictable. This clamp is tuned so that
+     18 characters ("Software Developer") always fit on one line from
+     320px up, capping at 6rem — which is why the headline can swap
+     words without ever reflowing. Keep them in sync if roles get longer. */
+  .hero-role {
+    font-size: clamp(1.5rem, 7.2vw, 6rem);
+    line-height: 1.08;
+    white-space: nowrap;
+  }
+
+  /* Terminal block caret. */
+  .hero-caret {
+    display: inline-block;
+    width: 0.52em;
+    height: 0.78em;
+    margin-left: 0.06em;
+    vertical-align: -0.04em;
+    background: currentColor;
+    animation: caret-blink 1.05s steps(1) infinite;
+  }
+  @keyframes caret-blink {
+    0%, 49.9% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+
+  /* ── Tech logo tiles ──
+     Brand colour is passed per icon as --tc / --tc-dark, because a
+     single inline `color` cannot change between light and dark.
+     Concept icons set neither and fall back to currentColor. */
+  .tech-glyph {
+    color: var(--tc, currentColor);
+  }
+  .dark .tech-glyph {
+    color: var(--tc-dark, var(--tc, currentColor));
+  }
+
+  .tech-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 1rem;
+    border: 2px solid hsl(var(--ink-hsl) / 0.22);
+    background: var(--tile-bg);
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .tech-tile:hover {
+    transform: translateY(-2px);
+    border-color: hsl(var(--ink-hsl) / 0.55);
+  }
+
+  /* ── Rhythm ── */
+  .section {
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+  @media (min-width: 640px) {
+    .section { padding-left: 2rem; padding-right: 2rem; }
+  }
+  @media (min-width: 1024px) {
+    .section { padding-top: 4rem; padding-bottom: 4rem; padding-left: 4rem; padding-right: 4rem; }
+  }
+  @media (min-width: 1280px) {
+    .section { padding-left: 6rem; padding-right: 6rem; }
+  }
+
+  /* ── Tech marquee: duplicate the track and translate -50% ── */
+  .marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee-scroll 42s linear infinite;
+  }
+  .marquee:hover {
+    animation-play-state: paused;
+  }
+  @keyframes marquee-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* Fade the marquee out at both edges. */
+  .marquee-mask {
+    mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  }
+
+  /* Hero backdrop: faint ink grid, matching the 2px border language. */
+  .hero-grid {
+    background-image:
+      linear-gradient(to right, var(--rule) 2px, transparent 2px),
+      linear-gradient(to bottom, var(--rule) 2px, transparent 2px);
+    background-size: 72px 72px;
+    mask-image: radial-gradient(ellipse 70% 55% at 50% 45%, #000 10%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 45%, #000 10%, transparent 70%);
+  }
+}
+
+::-webkit-scrollbar { width: 12px; }
+::-webkit-scrollbar-track { background: var(--page); }
+::-webkit-scrollbar-thumb {
+  background: var(--ink);
+  border: 3px solid var(--page);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .marquee { animation: none; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
