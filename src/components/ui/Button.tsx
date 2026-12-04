@@ -16,6 +16,7 @@ interface ButtonProps {
   download?: boolean;
   target?: string;
   rel?: string;
+  disabled?: boolean;
   "aria-label"?: string;
 }
 
@@ -30,6 +31,7 @@ export default function Button({
   download,
   target,
   rel,
+  disabled,
   ...rest
 }: ButtonProps) {
   const classes = [
@@ -58,7 +60,13 @@ export default function Button({
   }
 
   return (
-    <button type={type} onClick={onClick} className={classes} {...rest}>
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      className={classes}
+      {...rest}
+    >
       {children}
     </button>
   );

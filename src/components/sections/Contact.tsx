@@ -1,7 +1,9 @@
 // ============================================================
 // Contact — mono-brutalist form controls.
-// Submit hands a pre-filled draft to the visitor's mail client
-// rather than faking a send.
+// Posts to a Lambda Function URL which sends via SES, so a message
+// actually reaches the inbox. The previous mailto: handoff only
+// opened a draft in the visitor's mail client — anyone without one
+// configured (Gmail-in-browser, many phones) was silently dropped.
 // ============================================================
 import { useState } from "react";
 import {
@@ -24,6 +26,15 @@ interface FormData {
 }
 
 const EMPTY: FormData = { name: "", email: "", subject: "", message: "" };
+
+type Status = "idle" | "sending" | "sent" | "error";
+
+// Public Lambda Function URL -> SES. Public by necessity: a browser
+// form has to be able to call it. Abuse protection lives inside the
+// Lambda (honeypot, length caps, per-IP rate limit), not in trying to
+// keep this address secret.
+const CONTACT_ENDPOINT =
+  "https://tqvpio4p36oyc7ltgixwfhiz2a0selhz.lambda-url.ap-south-1.on.aws/";
 
 const CHANNELS = [
   {
@@ -60,28 +71,67 @@ const labelClass =
 
 export default function Contact() {
   const [form, setForm] = useState<FormData>(EMPTY);
-  const [handedOff, setHandedOff] = useState(false);
+  const [status, setStatus] = useState<Status>("idle");
+  const [error, setError] = useState("");
+  // Honeypot. Hidden from people, commonly auto-filled by bots; the
+  // Lambda silently discards any submission that fills it in.
+  const [company, setCompany] = useState("");
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-    setHandedOff(false);
+    if (status !== "sending") {
+      setStatus("idle");
+      setError("");
+    }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (status === "sending") return;
 
-    const body = [form.message, "", "--", form.name, form.email].join("\n");
+    setStatus("sending");
+    setError("");
 
-    const href =
-      `mailto:${personalInfo.email}` +
-      `?subject=${encodeURIComponent(form.subject)}` +
-      `&body=${encodeURIComponent(body)}`;
+    try {
+      const res = await fetch(CONTACT_ENDPOINT, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...form, company }),
+      });
+      const data = await res.json().catch(() => ({}));
 
-    window.location.href = href;
-    setHandedOff(true);
+      if (!res.ok) {
+        setError(data.error ?? "Something went wrong. Please try again.");
+        setStatus("error");
+        return;
+      }
+
+      setForm(EMPTY);
+      setStatus("sent");
+    } catch {
+      // Offline, DNS failure, or the request was blocked.
+      setError("Could not reach the server. Please email me directly.");
+      setStatus("error");
+    }
   };
+
+  const statusTone =
+    status === "error"
+      ? "text-red-500 dark:text-red-400"
+      : status === "sent"
+        ? "text-green-600 dark:text-green-400"
+        : "text-secondary-light dark:text-white/70";
+
+  const statusText =
+    status === "sent"
+      ? "Message sent. I usually reply within a day."
+      : status === "error"
+        ? error
+        : status === "sending"
+          ? "Sending..."
+          : "Goes straight to my inbox.";
 
   return (
     <section id="contact" className="section">
@@ -99,25 +149,27 @@ export default function Contact() {
                 className="flex items-start gap-3 px-5 py-4 sm:items-center sm:px-6"
               >
                 <ChannelIcon className="mt-0.5 h-4 w-4 shrink-0 text-ink/70 dark:text-white/70 sm:mt-0" />
+                {/* A fixed label column leaves ~104px for the value at
+                    320px, narrower than the email. Stack on phones. */}
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
-                <span className="font-mono text-[11px] uppercase tracking-wider text-ink/60 dark:text-white/60 sm:w-24 sm:shrink-0">
-                  {label}
-                </span>
-                <span className="min-w-0 break-all font-mono text-xs text-ink dark:text-white">
-                  {href ? (
-                    <a
-                      href={href}
-                      target={href.startsWith("http") ? "_blank" : undefined}
-                      rel="noopener noreferrer"
-                      className="group inline-flex items-center gap-1 hover:underline"
-                    >
-                      {value}
-                      <FiArrowUpRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
-                    </a>
-                  ) : (
-                    value
-                  )}
-                </span>
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-ink/60 dark:text-white/60 sm:w-24 sm:shrink-0">
+                    {label}
+                  </span>
+                  <span className="min-w-0 break-all font-mono text-xs text-ink dark:text-white">
+                    {href ? (
+                      <a
+                        href={href}
+                        target={href.startsWith("http") ? "_blank" : undefined}
+                        rel="noopener noreferrer"
+                        className="group inline-flex items-center gap-1 hover:underline"
+                      >
+                        {value}
+                        <FiArrowUpRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
+                      </a>
+                    ) : (
+                      value
+                    )}
+                  </span>
                 </div>
               </div>
             ))}
@@ -135,7 +187,7 @@ export default function Contact() {
         </Reveal>
 
         <Reveal delay={0.1}>
-          <form onSubmit={handleSubmit} className="card-flat p-6">
+          <form onSubmit={handleSubmit} className="card-flat relative p-6">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="name" className={labelClass}>
@@ -149,6 +201,7 @@ export default function Contact() {
                   onChange={handleChange}
                   placeholder="Jane Cooper"
                   required
+                  maxLength={120}
                   className={fieldClass}
                 />
               </div>
@@ -164,6 +217,7 @@ export default function Contact() {
                   onChange={handleChange}
                   placeholder="jane@company.com"
                   required
+                  maxLength={254}
                   className={fieldClass}
                 />
               </div>
@@ -181,6 +235,7 @@ export default function Contact() {
                 onChange={handleChange}
                 placeholder="Backend role at Acme"
                 required
+                maxLength={160}
                 className={fieldClass}
               />
             </div>
@@ -197,22 +252,40 @@ export default function Contact() {
                 rows={6}
                 placeholder="A little about the role or project..."
                 required
+                maxLength={5000}
                 className={`${fieldClass} resize-y`}
               />
             </div>
 
+            {/* Honeypot: positioned off-screen rather than display:none,
+                which some bots detect. Never announced, never tabbable. */}
+            <div
+              aria-hidden="true"
+              className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden"
+            >
+              <label htmlFor="company">Company (leave blank)</label>
+              <input
+                id="company"
+                name="company"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+              />
+            </div>
+
             <div className="mt-6 flex flex-wrap items-center gap-4 border-t-2 border-ink/20 pt-6 dark:border-white/20">
-              <Button type="submit" variant="solid">
-                <FiMail className="h-4 w-4" />
-                Send Message
-              </Button>
-              <p
-                aria-live="polite"
-                className="font-mono text-xs text-secondary-light dark:text-white/70"
+              <Button
+                type="submit"
+                variant="solid"
+                disabled={status === "sending"}
               >
-                {handedOff
-                  ? "Draft opened in your mail client."
-                  : "Opens a pre-filled draft in your mail app."}
+                <FiMail className="h-4 w-4" />
+                {status === "sending" ? "Sending..." : "Send Message"}
+              </Button>
+              <p aria-live="polite" className={`font-mono text-xs ${statusTone}`}>
+                {statusText}
               </p>
             </div>
           </form>

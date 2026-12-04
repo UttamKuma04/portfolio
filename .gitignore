@@ -28,3 +28,6 @@ desktop.ini
 Thumbs.db
 
 # AWS deploy artifacts
+infra/contact-lambda/node_modules
+infra/contact-lambda/function.zip
+infra/contact-lambda/package-lock.json

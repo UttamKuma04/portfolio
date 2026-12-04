@@ -149,6 +149,14 @@
     box-shadow: 0 0 0 var(--shadow-color);
   }
 
+  .btn-outline:disabled,
+  .btn-float:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: translateY(0);
+    box-shadow: 0 4px 0 var(--shadow-color);
+  }
+
   /* Square variant for icon-only floating controls. */
   .btn-float {
     padding: 0.75rem;
