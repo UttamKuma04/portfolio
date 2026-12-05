@@ -50,7 +50,7 @@ export default function Resume() {
       <Halftone
         ink={3}
         pitch="coarse"
-        className="left-[-6%] top-[12%] h-64 w-[38%] rounded-blob"
+        className="hidden sm:block left-[-13%] top-[10%] h-64 w-64 rounded-blob"
       />
 
       <div className="above-plate">

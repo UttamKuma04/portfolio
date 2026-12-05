@@ -34,7 +34,7 @@ export default function About() {
       <Halftone
         ink={3}
         pitch="coarse"
-        className="left-[-8%] top-[18%] h-72 w-[55%] rounded-blob"
+        className="hidden sm:block right-[-10%] top-[12%] h-72 w-72 rounded-blob-b"
       />
 
       <div className="above-plate">

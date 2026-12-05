@@ -48,7 +48,7 @@ export default function Projects() {
       <Halftone
         ink={3}
         pitch="coarse"
-        className="right-[-6%] top-[4%] h-72 w-[44%] rounded-blob"
+        className="hidden sm:block right-[-10%] top-[3%] h-72 w-72 rounded-blob"
       />
 
       <div className="above-plate">

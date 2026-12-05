@@ -100,9 +100,13 @@ export default function InkShape({
         className={`plate ${className}`}
         style={{ transform: `rotate(${rotation}deg)` }}
       >
+        {/* `meet`, never `none`: the path is generated in a square
+            200x200 space, so stretching it to a non-square box would
+            squash the wobble into an ellipse. `meet` keeps the shape
+            and letterboxes instead. */}
         <svg
           viewBox="0 0 200 200"
-          preserveAspectRatio="none"
+          preserveAspectRatio="xMidYMid meet"
           className="h-full w-full"
           focusable="false"
         >

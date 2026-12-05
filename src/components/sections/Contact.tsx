@@ -131,7 +131,7 @@ export default function Contact() {
       <Halftone
         ink={1}
         pitch="coarse"
-        className="right-[-8%] bottom-[6%] h-72 w-[44%] rounded-blob"
+        className="hidden sm:block right-[-10%] bottom-[5%] h-72 w-72 rounded-blob-c"
       />
 
       <div className="above-plate">

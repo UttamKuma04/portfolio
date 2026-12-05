@@ -28,7 +28,7 @@ export default function Experience() {
       <Halftone
         ink={2}
         pitch="coarse"
-        className="left-[6%] top-[6%] h-64 w-[40%] rounded-blob"
+        className="hidden sm:block right-[-10%] top-[4%] h-64 w-64 rounded-blob-b"
       />
 
       <div className="above-plate">

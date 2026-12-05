@@ -15,7 +15,7 @@ export default function Certifications() {
       <Halftone
         ink={2}
         pitch="coarse"
-        className="left-[-10%] bottom-[10%] h-72 w-[46%] rounded-blob"
+        className="hidden sm:block left-[-14%] bottom-[8%] h-72 w-72 rounded-blob-c"
       />
 
       <div className="above-plate">

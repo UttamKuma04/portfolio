@@ -52,7 +52,7 @@ export default function Hero() {
       <Halftone
         ink={3}
         pitch="coarse"
-        className="bottom-[8%] left-[-6%] h-44 w-[60%] rounded-blob"
+        className="hidden sm:block bottom-[4%] left-[-14%] h-64 w-64 rounded-blob"
       />
 
       <div className="above-plate w-full">

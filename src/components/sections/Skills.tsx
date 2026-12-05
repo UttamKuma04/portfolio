@@ -76,7 +76,7 @@ export default function Skills() {
       <Halftone
         ink={1}
         pitch="coarse"
-        className="right-[-10%] top-[8%] h-80 w-[52%] rounded-blob"
+        className="hidden sm:block right-[-12%] top-[6%] h-80 w-80 rounded-blob-c"
       />
 
       <div className="above-plate">

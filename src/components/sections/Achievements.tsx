@@ -18,7 +18,7 @@ export default function Achievements() {
       <Halftone
         ink={1}
         pitch="coarse"
-        className="right-[-8%] top-[22%] h-64 w-[42%] rounded-blob"
+        className="hidden sm:block right-[-10%] top-[18%] h-64 w-64 rounded-blob-b"
       />
 
       <div className="above-plate">

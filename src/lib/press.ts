@@ -48,9 +48,22 @@ export const REG_SLOTS = ["a", "b", "c", "d", "e"] as const;
 export type RegSlot = (typeof REG_SLOTS)[number];
 
 /**
- * A closed, lopsided blob. Pigment pools in rounded irregular
- * shapes; a rect with wobbly edges still reads as a rect, so the
- * path is a Catmull-Rom-ish curve through jittered polar points.
+ * A closed, lopsided blob: a painted shape, not a polygon.
+ *
+ * The radius is driven by three low-frequency harmonics rather than
+ * one random value per point. That distinction is the whole thing.
+ * Independent random radii jump by ~25% between neighbours, which
+ * kinks the outline into flat segments and corners, so the shape
+ * reads as a lumpy polygon. Harmonics vary the radius CONTINUOUSLY,
+ * so the edge stays smooth while still being lopsided and off-centre,
+ * which is what a cut paper or brushed shape actually looks like.
+ *
+ * Sampled densely (72 points) and smoothed through the midpoints, so
+ * the curve has no visible facets at any size.
+ *
+ * NOTE: the path is generated in a square space. Render it with
+ * preserveAspectRatio="xMidYMid meet" and never "none", or a
+ * non-square box squashes the wobble into an ellipse.
  */
 export function blobPath(
   cx: number,
@@ -58,21 +71,38 @@ export function blobPath(
   rx: number,
   ry: number,
   rand: () => number,
-  steps = 9
+  steps = 72
 ): string {
+  // Amplitudes stay small; the sum peaks around +/-15% of the radius.
+  const a1 = 0.05 + rand() * 0.055;
+  const a2 = 0.035 + rand() * 0.045;
+  const a3 = 0.02 + rand() * 0.03;
+  const p1 = rand() * Math.PI * 2;
+  const p2 = rand() * Math.PI * 2;
+  const p3 = rand() * Math.PI * 2;
+
   const pts: Array<[number, number]> = [];
   for (let i = 0; i < steps; i += 1) {
-    const a = (i / steps) * Math.PI * 2;
-    const wob = 0.68 + rand() * 0.56;
-    pts.push([cx + Math.cos(a) * rx * wob, cy + Math.sin(a) * ry * wob]);
+    const t = (i / steps) * Math.PI * 2;
+    const r =
+      1 +
+      a1 * Math.sin(t + p1) +
+      a2 * Math.sin(2 * t + p2) +
+      a3 * Math.sin(3 * t + p3);
+    pts.push([cx + Math.cos(t) * rx * r, cy + Math.sin(t) * ry * r]);
   }
-  let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+
+  // Quadratic through the midpoints: a closed curve with C1 continuity
+  // at every joint, so there are no corners anywhere on the silhouette.
+  let d = `M ${((pts[0][0] + pts[steps - 1][0]) / 2).toFixed(2)} ${(
+    (pts[0][1] + pts[steps - 1][1]) / 2
+  ).toFixed(2)}`;
   for (let i = 0; i < steps; i += 1) {
-    const p1 = pts[i];
-    const p2 = pts[(i + 1) % steps];
-    const mx = (p1[0] + p2[0]) / 2;
-    const my = (p1[1] + p2[1]) / 2;
-    d += ` Q ${p1[0].toFixed(1)} ${p1[1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
+    const c = pts[i];
+    const n = pts[(i + 1) % steps];
+    const mx = (c[0] + n[0]) / 2;
+    const my = (c[1] + n[1]) / 2;
+    d += ` Q ${c[0].toFixed(2)} ${c[1].toFixed(2)} ${mx.toFixed(2)} ${my.toFixed(2)}`;
   }
   return `${d} Z`;
 }

@@ -58,7 +58,12 @@ export default {
         "cut-c": "18px 24px 14px 30px / 28px 18px 22px 16px",
         "cut-d": "30px 14px 22px 20px / 18px 26px 16px 28px",
         "cut-chip": "9px 14px 8px 13px / 13px 8px 14px 9px",
+        // Percentage radii scale PER AXIS, so these only read as
+        // hand-cut shapes on a roughly square box. On a 4:1 box they
+        // flatten into a stretched lozenge. Keep wash boxes square-ish.
         blob: "62% 38% 55% 45% / 45% 58% 42% 55%",
+        "blob-b": "38% 62% 44% 56% / 56% 42% 58% 44%",
+        "blob-c": "55% 45% 63% 37% / 40% 60% 40% 60%",
       },
       maxWidth: {
         // Body copy ceiling from the brief.

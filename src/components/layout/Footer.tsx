@@ -35,7 +35,7 @@ export default function Footer() {
       <Halftone
         ink={2}
         pitch="coarse"
-        className="left-[12%] bottom-[-10%] h-48 w-[40%] rounded-blob"
+        className="hidden sm:block right-[6%] bottom-[-14%] h-48 w-48 rounded-blob-b"
       />
 
       {/* The rule that closes the book. */}
