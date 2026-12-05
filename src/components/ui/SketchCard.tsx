@@ -45,12 +45,46 @@ const PAINT = {
   fill: "sketch-fill",
   stroke: "sketch-stroke",
   hachure: "sketch-hachure",
+  "wash-a": "sketch-wash-a",
+  "wash-b": "sketch-wash-b",
+  bleed: "sketch-bleed",
 } as const;
 
 interface FramePath {
   key: string;
   d: string;
-  kind: "fill" | "stroke" | "hachure";
+  kind: "fill" | "stroke" | "hachure" | "wash-a" | "wash-b" | "bleed";
+}
+
+/** Deterministic PRNG so a card's washes never re-roll between renders. */
+function rng(seed: number) {
+  let s = seed >>> 0;
+  return () => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+/**
+ * An irregular closed blob. Pigment pools in rounded, lopsided shapes,
+ * never in rectangles — a rough-edged rect still reads as a rect.
+ */
+function blob(
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  seed: number
+): [number, number][] {
+  const rand = rng(seed);
+  const points: [number, number][] = [];
+  const steps = 9;
+  for (let i = 0; i < steps; i += 1) {
+    const angle = (i / steps) * Math.PI * 2;
+    const wobble = 0.68 + rand() * 0.55;
+    points.push([cx + Math.cos(angle) * rx * wobble, cy + Math.sin(angle) * ry * wobble]);
+  }
+  return points;
 }
 
 interface SketchCardProps {
@@ -109,12 +143,65 @@ export default function SketchCard({
       fillStyle: "solid",
     });
 
-    const out: FramePath[] = gen.toPaths(shape).map((p, i) => ({
-      key: `s${i}`,
-      d: p.d,
-      // rough returns the fill pass with stroke:none, outline with fill:none
-      kind: p.fill && p.fill !== "none" ? "fill" : "stroke",
-    }));
+    // Paint goes down first and the ink line goes on top, as it would
+    // on paper. rough returns the fill pass with stroke:none and the
+    // outline with fill:none, so split them and re-join at the end.
+    const out: FramePath[] = [];
+    const ink: FramePath[] = [];
+    gen.toPaths(shape).forEach((p, i) => {
+      const isFill = Boolean(p.fill && p.fill !== "none");
+      (isFill ? out : ink).push({
+        key: `s${i}`,
+        d: p.d,
+        kind: isFill ? "fill" : "stroke",
+      });
+    });
+
+    // Two offset washes: where they overlap the colour deepens, which
+    // is what pooled pigment does. Positions derive from the seed so
+    // no two cards are tinted identically.
+    const rand = rng(numericSeed);
+    const washes: Array<["wash-a" | "wash-b", number, number, number, number]> = [
+      [
+        "wash-a",
+        PAD + w * (0.18 + rand() * 0.3),
+        PAD + h * (0.2 + rand() * 0.28),
+        w * (0.3 + rand() * 0.16),
+        h * (0.26 + rand() * 0.18),
+      ],
+      [
+        "wash-b",
+        PAD + w * (0.52 + rand() * 0.3),
+        PAD + h * (0.5 + rand() * 0.34),
+        w * (0.24 + rand() * 0.16),
+        h * (0.22 + rand() * 0.18),
+      ],
+    ];
+    washes.forEach(([kind, cx, cy, rx, ry], i) => {
+      const shape = gen.polygon(blob(cx, cy, rx, ry, numericSeed + i * 31), {
+        seed: numericSeed + i * 17,
+        roughness: 2.4,
+        bowing: 2,
+        stroke: "none",
+        fill: "#000",
+        fillStyle: "solid",
+      });
+      gen.toPaths(shape).forEach((pp, j) => {
+        out.push({ key: `w${i}-${j}`, d: pp.d, kind });
+      });
+    });
+
+    // Pigment creeping past the ink line.
+    const bleed = gen.rectangle(PAD, PAD, w, h, {
+      seed: numericSeed + 5,
+      roughness: 2.8,
+      bowing: 2.2,
+      strokeWidth: 6,
+      stroke: "#000",
+    });
+    gen.toPaths(bleed).forEach((pp, i) => {
+      out.push({ key: `b${i}`, d: pp.d, kind: "bleed" });
+    });
 
     if (hachure) {
       const shade = gen.rectangle(PAD, PAD, w, h, {
@@ -132,7 +219,7 @@ export default function SketchCard({
       });
     }
 
-    return out;
+    return [...out, ...ink];
   }, [size.w, size.h, seed, roughness, hachure]);
 
   return (
