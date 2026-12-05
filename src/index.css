@@ -30,8 +30,6 @@
   --btn-bg: #ffffff;
   --tile-bg: #f3f4f6;
   --btn-bg-hover: var(--sky);
-  --wash-a: #a8d8ff;
-  --wash-b: #ffdcae;
   --squiggle: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 14' preserveAspectRatio='none'><path d='M3 9c22-5 44 3 66-1s44-6 66-1 44 7 66 2' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round'/></svg>");
 }
 
@@ -44,8 +42,6 @@
   --ink: hsl(var(--ink-hsl));
   --sky: hsl(var(--sky-hsl));
   --primary: #96cfff;
-  --wash-a: #2f5673;
-  --wash-b: #5c4a33;
   --text: #ffffff;
   --text-light: rgba(255, 255, 255, 0.85);
   --rule: rgba(255, 255, 255, 0.12);
@@ -364,29 +360,9 @@
 }
 
 /* ── Paint layer ─────────────────────────────────────────────
-   Flat fills read as vector art. Real pigment pools unevenly and
-   creeps past the line, so each card gets two irregular washes and
-   a soft bleed around its outline. Kept well under the text for
-   contrast — these are tints, not blocks of colour. */
-.sketch-wash-a {
-  fill: var(--wash-a);
-  stroke: none;
-  opacity: 0.5;
-}
-.sketch-wash-b {
-  fill: var(--wash-b);
-  stroke: none;
-  opacity: 0.34;
-}
-/* pigment escaping the ink line */
-.sketch-bleed {
-  fill: none;
-  stroke: var(--wash-a);
-  stroke-width: 6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.22;
-}
+   Wash colour and geometry are generated per card in SketchCard,
+   not declared here: two fixed tints repeated across every card read
+   as a pattern rather than as paint. */
 
 /* Paper grain over the whole page. */
 body::after {
