@@ -8,6 +8,7 @@ import { FiMapPin, FiCalendar, FiArrowRight } from "react-icons/fi";
 import { experience } from "../../data/resumeData";
 import SectionHeader from "../ui/SectionHeader";
 import Reveal from "../ui/Reveal";
+import SketchCard from "../ui/SketchCard";
 import Badge from "../ui/Badge";
 import { Icon } from "../ui/IconMap";
 
@@ -50,7 +51,7 @@ export default function Experience() {
                         : "md:ml-auto md:w-[calc(50%-2rem)] md:pl-8"
                     }
                   >
-                    <div className="card-minimal p-6">
+                    <SketchCard seed={exp.company} className="p-6">
                       <div className="flex items-start gap-3">
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center sketch-badge border-2 border-ink bg-page text-ink dark:text-white">
                           <Icon iconKey={exp.iconKey} className="h-4 w-4" />
@@ -103,7 +104,7 @@ export default function Experience() {
                           </ul>
                         </div>
                       </div>
-                    </div>
+                    </SketchCard>
                   </div>
                 </div>
               </Reveal>

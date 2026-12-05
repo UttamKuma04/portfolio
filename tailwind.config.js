@@ -12,6 +12,7 @@ export default {
         // Monospace is the body font, not an accent.
         sans: ['"Courier New"', "Courier", "monospace"],
         mono: ['"Courier New"', "Courier", "monospace"],
+        hand: ['"Architects Daughter"', '"Comic Sans MS"', "cursive"],
       },
       colors: {
         // `<alpha-value>` is what makes text-ink/70 and border-ink/20 work.

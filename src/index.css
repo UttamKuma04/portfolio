@@ -30,6 +30,7 @@
   --btn-bg: #ffffff;
   --tile-bg: #f3f4f6;
   --btn-bg-hover: var(--sky);
+  --squiggle: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 14' preserveAspectRatio='none'><path d='M3 9c22-5 44 3 66-1s44-6 66-1 44 7 66 2' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round'/></svg>");
 }
 
 .dark {
@@ -244,77 +245,52 @@
   }
 
   /* ============================================================
-     SKETCH LAYER — makes the flat rectangles read as drawn.
-     Three cheap tricks stacked, no JS and no images:
-       1. asymmetric border-radius, so no two corners share a curve
-          and the outline never looks machine-generated
-       2. a second inner stroke, slightly rotated: the look of a pen
-          that went round the shape twice
-       3. faint dot grain, like ink on paper
-     Content sits on z-index 1 so the grain never muddies text.
+     SKETCH LAYER — outlines are drawn by rough.js (see SketchCard),
+     not by border-radius. rough emits the geometry; these classes
+     supply the colour so the frame follows the theme.
      ============================================================ */
-  .card-minimal,
-  .card-flat {
+  .sketch-card {
     position: relative;
-    isolation: isolate;
-    border-radius: 225px 15px 200px 18px / 18px 190px 16px 215px;
   }
 
-  /* Vary the wobble so a grid of cards never looks stamped out.
-     Targets the card by the index of its WRAPPER, which is the grid
-     item — the cards themselves are each an only-child of a Reveal. */
-  :nth-child(2n) > .card-minimal {
-    border-radius: 15px 215px 18px 195px / 200px 16px 210px 15px;
-  }
-  :nth-child(3n) > .card-minimal {
-    border-radius: 200px 18px 228px 15px / 15px 205px 18px 188px;
-  }
-  :nth-child(5n) > .card-minimal {
-    border-radius: 18px 195px 15px 225px / 190px 18px 200px 16px;
-  }
-
-  /* paper grain */
-  .card-minimal::before,
-  .card-flat::before {
-    content: "";
+  .sketch-card__frame {
     position: absolute;
     inset: 0;
-    z-index: 0;
+    width: 100%;
+    height: 100%;
+    /* roughness throws strokes a few px past the box */
+    overflow: visible;
     pointer-events: none;
-    border-radius: inherit;
-    background-image: radial-gradient(
-      hsl(var(--ink-hsl) / 0.16) 1px,
-      transparent 1.4px
-    );
-    background-size: 13px 13px;
-    opacity: 0.55;
+    z-index: 0;
   }
 
-  /* second pass of the pen */
-  .card-minimal::after,
-  .card-flat::after {
-    content: "";
-    position: absolute;
-    inset: 5px;
-    z-index: 0;
-    pointer-events: none;
-    border: 1.5px solid hsl(var(--ink-hsl) / 0.28);
-    border-radius: inherit;
-    transform: rotate(-0.4deg);
+
+  .sketch-card:hover .sketch-stroke {
+    stroke-width: 2.9;
   }
 
-  .card-minimal > *,
-  .card-flat > * {
+  /* Content must clear the frame. */
+  .sketch-card > *:not(.sketch-card__frame) {
     position: relative;
     z-index: 1;
   }
 
-  /* Hand-drawn squiggle under section headings. A mask, not an inline
-     fill, so the stroke picks up the theme colour. */
+  /* Lift instead of the hard-shadow press: a box-shadow would trace a
+     rectangle the hand-drawn edge no longer follows. */
+  .sketch-card {
+    transition: transform 0.18s ease;
+  }
+  .sketch-card:hover {
+    transform: translateY(-3px);
+  }
+
+  /* Hand-drawn squiggle under section headings. A mask, not a filled
+     SVG, so the stroke picks up the theme colour. */
   .sketch-underline {
     position: relative;
     display: inline-block;
   }
+
   .sketch-underline::after {
     content: "";
     position: absolute;
@@ -323,34 +299,16 @@
     bottom: -0.42em;
     height: 0.3em;
     background-color: var(--primary);
-    -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 14' preserveAspectRatio='none'><path d='M3 9c22-5 44 3 66-1s44-6 66-1 44 7 66 2' fill='%23000' stroke='%23000' stroke-width='4' stroke-linecap='round' fill-opacity='0'/></svg>");
-    mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 14' preserveAspectRatio='none'><path d='M3 9c22-5 44 3 66-1s44-6 66-1 44 7 66 2' fill='%23000' stroke='%23000' stroke-width='4' stroke-linecap='round' fill-opacity='0'/></svg>");
+    -webkit-mask-image: var(--squiggle);
+    mask-image: var(--squiggle);
     -webkit-mask-size: 100% 100%;
     mask-size: 100% 100%;
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
   }
 
-  /* Icon frames: an irregular blob radius reads as a circle drawn by
-     hand rather than struck with a compass. */
   .sketch-badge {
     border-radius: 62% 38% 55% 45% / 45% 58% 42% 55%;
-  }
-  .card-minimal:hover .sketch-badge {
-    border-radius: 45% 55% 42% 58% / 58% 42% 55% 45%;
-    transition: border-radius 0.25s ease;
-  }
-
-  /* Sketched tiles and buttons, so the whole surface language matches. */
-  .tech-tile {
-    border-radius: 24px 8px 22px 9px / 9px 20px 8px 24px;
-  }
-  .btn-outline,
-  .btn-float {
-    border-radius: 18px 6px 16px 7px / 7px 15px 6px 18px;
-  }
-  .btn-outline.btn-sm {
-    border-radius: 14px 5px 13px 6px / 6px 12px 5px 14px;
   }
 
   /* ── Rhythm ── */
@@ -399,6 +357,29 @@
     mask-image: radial-gradient(ellipse 70% 55% at 50% 45%, #000 10%, transparent 70%);
     -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 45%, #000 10%, transparent 70%);
   }
+}
+
+/* SVG paint for the rough.js frames. Deliberately OUTSIDE
+   @layer components: these class names are applied from a lookup in
+   SketchCard, and anything Tailwind's scanner cannot prove is used
+   gets dropped from the component layer. */
+.sketch-fill {
+  fill: var(--card-bg);
+  stroke: none;
+}
+.sketch-stroke {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke-width 0.15s ease;
+}
+.sketch-hachure {
+  fill: none;
+  stroke: hsl(var(--ink-hsl) / 0.16);
+  stroke-width: 0.8;
+  stroke-linecap: round;
 }
 
 ::-webkit-scrollbar { width: 12px; }

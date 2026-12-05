@@ -11,6 +11,7 @@ import { FiArrowUpRight, FiGithub } from "react-icons/fi";
 import { projects } from "../../data/resumeData";
 import SectionHeader from "../ui/SectionHeader";
 import Reveal from "../ui/Reveal";
+import SketchCard from "../ui/SketchCard";
 import Badge from "../ui/Badge";
 import { Icon } from "../ui/IconMap";
 
@@ -55,7 +56,7 @@ export default function Projects() {
             delay={index * 0.08}
             className="h-full"
           >
-            <article className="card-minimal flex h-full flex-col p-6">
+            <SketchCard seed={project.title} className="flex h-full flex-col p-6" hachure>
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center sketch-badge border-2 border-ink bg-page text-ink dark:text-white">
@@ -123,7 +124,7 @@ export default function Projects() {
                   </span>
                 )}
               </div>
-            </article>
+            </SketchCard>
           </Reveal>
         ))}
       </div>

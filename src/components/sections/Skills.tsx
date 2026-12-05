@@ -6,6 +6,7 @@
 import { skills } from "../../data/resumeData";
 import SectionHeader from "../ui/SectionHeader";
 import Reveal from "../ui/Reveal";
+import SketchCard from "../ui/SketchCard";
 import { TechIcon } from "../ui/TechIcon";
 
 const GROUPS: { title: string; items: string[] }[] = [
@@ -80,7 +81,7 @@ export default function Skills() {
       <div className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {GROUPS.map((group, i) => (
           <Reveal key={group.title} delay={i * 0.05} className="h-full">
-            <div className="card-minimal h-full p-5">
+            <SketchCard seed={group.title} className="h-full p-5">
               <div className="mb-4 flex items-baseline justify-between gap-2 border-b-2 border-ink/20 pb-3 dark:border-white/20">
                 <h3 className="font-mono text-sm text-ink dark:text-white">
                   {group.title}
@@ -100,7 +101,7 @@ export default function Skills() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </SketchCard>
           </Reveal>
         ))}
       </div>
