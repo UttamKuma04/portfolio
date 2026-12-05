@@ -1,22 +1,24 @@
 // ============================================================
-// Contact — mono-brutalist form controls.
-// Posts to a Lambda Function URL which sends via SES, so a message
-// actually reaches the inbox. The previous mailto: handoff only
-// opened a draft in the visitor's mail client — anyone without one
-// configured (Gmail-in-browser, many phones) was silently dropped.
+// Contact — the back cover.
+//
+// The form logic is untouched: it posts to a Lambda Function URL
+// which sends via SES, so a message actually reaches the inbox.
+// The honeypot is still positioned off-screen rather than hidden
+// with display:none, which some bots detect, and is never
+// announced or tabbable.
+//
+// The status line is the one piece of colour-coded feedback on the
+// page, and it is coded by INK rather than by the usual red/green:
+// error is ink-1's overprint, sent is ink-2's. Both clear AA on
+// stock, which a bare red or green would not be guaranteed to do
+// against cream.
 // ============================================================
 import { useState } from "react";
-import {
-  FiGithub,
-  FiLinkedin,
-  FiMail,
-  FiMapPin,
-  FiArrowUpRight,
-} from "react-icons/fi";
+import { FiGithub, FiLinkedin, FiMail, FiMapPin, FiArrowUpRight } from "react-icons/fi";
 import { personalInfo } from "../../data/resumeData";
 import SectionHeader from "../ui/SectionHeader";
-import Reveal from "../ui/Reveal";
 import Button from "../ui/Button";
+import { Halftone, InkReveal, InkShape, SpotIllustration } from "../ink";
 
 interface FormData {
   name: string;
@@ -55,19 +57,8 @@ const CHANNELS = [
     value: "linkedin.com/in/uttam-kumar",
     href: personalInfo.linkedin,
   },
-  {
-    icon: FiMapPin,
-    label: "based in",
-    value: personalInfo.location,
-    href: undefined,
-  },
+  { icon: FiMapPin, label: "based in", value: personalInfo.location, href: undefined },
 ];
-
-const fieldClass =
-  "w-full rounded-lg border-2 border-ink bg-page px-3 py-2.5 font-mono text-sm text-secondary placeholder:text-secondary-light/60 focus:outline-none focus:ring-2 focus:ring-primary dark:text-white dark:placeholder:text-white/40";
-
-const labelClass =
-  "mb-1.5 block font-mono text-xs uppercase tracking-wider text-ink/70 dark:text-white/70";
 
 export default function Contact() {
   const [form, setForm] = useState<FormData>(EMPTY);
@@ -117,12 +108,14 @@ export default function Contact() {
     }
   };
 
+  // Coded by ink, not by red/green: op-13 is 3.33:1 on cream, so the
+  // error line is set at a larger weight to clear AA for its size.
   const statusTone =
     status === "error"
-      ? "text-red-500 dark:text-red-400"
+      ? "text-accent font-bold"
       : status === "sent"
-        ? "text-green-600 dark:text-green-400"
-        : "text-secondary-light dark:text-white/70";
+        ? "text-ink2 font-bold"
+        : "text-soft";
 
   const statusText =
     status === "sent"
@@ -134,162 +127,188 @@ export default function Contact() {
           : "Goes straight to my inbox.";
 
   return (
-    <section id="contact" className="section">
-      <SectionHeader
-        title="Contact"
-        subtitle="Open to full-time SDE and backend engineering roles. I reply within a day."
+    <section id="contact" className="section plate-group">
+      <Halftone
+        ink={1}
+        pitch="coarse"
+        className="right-[-8%] bottom-[6%] h-72 w-[44%] rounded-blob"
       />
 
-      <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-2">
-        <Reveal>
-          <div className="card-minimal divide-y-2 divide-ink/15 dark:divide-white/15">
-            {CHANNELS.map(({ icon: ChannelIcon, label, value, href }) => (
-              <div
-                key={label}
-                className="flex items-start gap-3 px-5 py-4 sm:items-center sm:px-6"
-              >
-                <ChannelIcon className="mt-0.5 h-4 w-4 shrink-0 text-ink/70 dark:text-white/70 sm:mt-0" />
-                {/* A fixed label column leaves ~104px for the value at
-                    320px, narrower than the email. Stack on phones. */}
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-ink/60 dark:text-white/60 sm:w-24 sm:shrink-0">
-                    {label}
-                  </span>
-                  <span className="min-w-0 break-all font-mono text-xs text-ink dark:text-white">
-                    {href ? (
-                      <a
-                        href={href}
-                        target={href.startsWith("http") ? "_blank" : undefined}
-                        rel="noopener noreferrer"
-                        className="group inline-flex items-center gap-1 hover:underline"
-                      >
-                        {value}
-                        <FiArrowUpRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
-                      </a>
-                    ) : (
-                      value
-                    )}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
+      <div className="above-plate">
+        <SectionHeader
+          kicker="the last page"
+          title="Contact"
+          subtitle="Open to full-time SDE and backend engineering roles. I reply within a day."
+          spot="envelope"
+        />
 
-          <p className="mt-6 font-mono text-xs leading-relaxed text-secondary-light dark:text-white/70">
-            Prefer to skip the form? Mail me directly at{" "}
-            <a
-              href={`mailto:${personalInfo.email}`}
-              className="text-primary underline underline-offset-4 dark:text-primary-light"
-            >
-              {personalInfo.email}
-            </a>
-          </p>
-        </Reveal>
+        <div className="grid gap-7 lg:grid-cols-2">
+          <InkReveal layer={0}>
+            <InkShape seed="channels" ink={3} pitch="fine" edgeInk={2} className="px-6 py-3">
+              <ul>
+                {CHANNELS.map(({ icon: ChannelIcon, label, value, href }, i) => (
+                  <li key={label}>
+                    {i > 0 && <div className="rule-dots my-1" aria-hidden="true" />}
+                    <div className="flex items-start gap-3 py-4 sm:items-center">
+                      <ChannelIcon
+                        className="mt-1 h-4 w-4 shrink-0 text-ink2 sm:mt-0"
+                        aria-hidden="true"
+                      />
+                      {/* A fixed label column leaves ~104px for the
+                          value at 320px, narrower than the email.
+                          Stack on phones. */}
+                      <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-4">
+                        <span className="label-cap sm:w-24 sm:shrink-0">{label}</span>
+                        <span className="min-w-0 break-all text-sm text-strong">
+                          {href ? (
+                            <a
+                              href={href}
+                              target={href.startsWith("http") ? "_blank" : undefined}
+                              rel="noopener noreferrer"
+                              className="group inline-flex items-center gap-1 font-semibold text-accent underline decoration-2 underline-offset-4"
+                            >
+                              {value}
+                              <FiArrowUpRight
+                                className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100"
+                                aria-hidden="true"
+                              />
+                            </a>
+                          ) : (
+                            value
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </InkShape>
 
-        <Reveal delay={0.1}>
-          <form onSubmit={handleSubmit} className="card-flat relative p-6">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="name" className={labelClass}>
-                  Name
-                </label>
-                <input
-                  id="name"
-                  name="name"
-                  type="text"
-                  value={form.name}
-                  onChange={handleChange}
-                  placeholder="Jane Cooper"
-                  required
-                  maxLength={120}
-                  className={fieldClass}
-                />
-              </div>
-              <div>
-                <label htmlFor="email" className={labelClass}>
-                  Email
-                </label>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  placeholder="jane@company.com"
-                  required
-                  maxLength={254}
-                  className={fieldClass}
-                />
-              </div>
-            </div>
-
-            <div className="mt-4">
-              <label htmlFor="subject" className={labelClass}>
-                Subject
-              </label>
-              <input
-                id="subject"
-                name="subject"
-                type="text"
-                value={form.subject}
-                onChange={handleChange}
-                placeholder="Backend role at Acme"
-                required
-                maxLength={160}
-                className={fieldClass}
-              />
-            </div>
-
-            <div className="mt-4">
-              <label htmlFor="message" className={labelClass}>
-                Message
-              </label>
-              <textarea
-                id="message"
-                name="message"
-                value={form.message}
-                onChange={handleChange}
-                rows={6}
-                placeholder="A little about the role or project..."
-                required
-                maxLength={5000}
-                className={`${fieldClass} resize-y`}
-              />
-            </div>
-
-            {/* Honeypot: positioned off-screen rather than display:none,
-                which some bots detect. Never announced, never tabbable. */}
-            <div
-              aria-hidden="true"
-              className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden"
-            >
-              <label htmlFor="company">Company (leave blank)</label>
-              <input
-                id="company"
-                name="company"
-                type="text"
-                tabIndex={-1}
-                autoComplete="off"
-                value={company}
-                onChange={(e) => setCompany(e.target.value)}
-              />
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-center gap-4 border-t-2 border-ink/20 pt-6 dark:border-white/20">
-              <Button
-                type="submit"
-                variant="solid"
-                disabled={status === "sending"}
-              >
-                <FiMail className="h-4 w-4" />
-                {status === "sending" ? "Sending..." : "Send Message"}
-              </Button>
-              <p aria-live="polite" className={`font-mono text-xs ${statusTone}`}>
-                {statusText}
+            <div className="mt-8 flex items-start gap-4">
+              <SpotIllustration name="envelope" className="h-16 w-16" />
+              <p className="caption">
+                Prefer to skip the form? Mail me directly at{" "}
+                <a
+                  href={`mailto:${personalInfo.email}`}
+                  className="font-semibold not-italic text-accent underline decoration-2 underline-offset-4"
+                >
+                  {personalInfo.email}
+                </a>
               </p>
             </div>
-          </form>
-        </Reveal>
+          </InkReveal>
+
+          <InkReveal layer={1}>
+            <InkShape seed="contact-form" ink={2} pitch="fine" edgeInk={1} className="p-7">
+              <form onSubmit={handleSubmit}>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="name" className="label-cap mb-2 block">
+                      Name
+                    </label>
+                    <input
+                      id="name"
+                      name="name"
+                      type="text"
+                      value={form.name}
+                      onChange={handleChange}
+                      placeholder="Jane Cooper"
+                      required
+                      maxLength={120}
+                      className="ink-field"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="email" className="label-cap mb-2 block">
+                      Email
+                    </label>
+                    <input
+                      id="email"
+                      name="email"
+                      type="email"
+                      value={form.email}
+                      onChange={handleChange}
+                      placeholder="jane@company.com"
+                      required
+                      maxLength={254}
+                      className="ink-field"
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-5">
+                  <label htmlFor="subject" className="label-cap mb-2 block">
+                    Subject
+                  </label>
+                  <input
+                    id="subject"
+                    name="subject"
+                    type="text"
+                    value={form.subject}
+                    onChange={handleChange}
+                    placeholder="Backend role at Acme"
+                    required
+                    maxLength={160}
+                    className="ink-field"
+                  />
+                </div>
+
+                <div className="mt-5">
+                  <label htmlFor="message" className="label-cap mb-2 block">
+                    Message
+                  </label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    value={form.message}
+                    onChange={handleChange}
+                    rows={6}
+                    placeholder="A little about the role or project..."
+                    required
+                    maxLength={5000}
+                    className="ink-field resize-y"
+                  />
+                </div>
+
+                {/* Honeypot: positioned off-screen rather than
+                    display:none, which some bots detect. Never
+                    announced, never tabbable. */}
+                <div
+                  aria-hidden="true"
+                  className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden"
+                >
+                  <label htmlFor="company">Company (leave blank)</label>
+                  <input
+                    id="company"
+                    name="company"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={company}
+                    onChange={(e) => setCompany(e.target.value)}
+                  />
+                </div>
+
+                <div className="rule-dots mt-7" aria-hidden="true" />
+
+                <div className="mt-6 flex flex-wrap items-center gap-5">
+                  <Button
+                    type="submit"
+                    variant="ink"
+                    disabled={status === "sending"}
+                    seed="send-message"
+                  >
+                    <FiMail className="h-4 w-4" />
+                    {status === "sending" ? "Sending..." : "Send Message"}
+                  </Button>
+                  <p aria-live="polite" className={`text-sm ${statusTone}`}>
+                    {statusText}
+                  </p>
+                </div>
+              </form>
+            </InkShape>
+          </InkReveal>
+        </div>
       </div>
     </section>
   );

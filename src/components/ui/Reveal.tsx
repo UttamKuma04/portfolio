@@ -1,25 +1,10 @@
 // ============================================================
-// Reveal — the reference's entrance: a 20px rise over ~0.5s.
+// Reveal — kept as the name every section already imports, but it
+// is now a press pass rather than an eased rise. See
+// components/ink/InkReveal.tsx for what actually happens.
+//
+// The old `delay` prop (seconds) is still accepted and snapped to
+// the nearest 80ms drum pass, so existing call sites land on the
+// press grid instead of somewhere between passes.
 // ============================================================
-import { motion } from "framer-motion";
-import type { ReactNode } from "react";
-
-interface RevealProps {
-  children: ReactNode;
-  delay?: number;
-  className?: string;
-}
-
-export default function Reveal({ children, delay = 0, className }: RevealProps) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.5, delay, ease: "easeOut" }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
+export { default } from "../ink/InkReveal";

@@ -1,8 +1,16 @@
 // ============================================================
-// RotatingRole — types a role out, holds, deletes, moves to the
-// next. Monospace makes this layout-stable: an invisible sizer
-// reserves the longest role's width, so the text grows rightward
-// from a fixed origin instead of re-centring on every keystroke.
+// RotatingRole — types a role out, holds, deletes, moves on.
+//
+// Layout stability comes from an invisible sizer: a copy of the
+// longest role reserves the full width, and the live text is
+// absolutely positioned over it. So the line grows rightward from
+// a fixed origin and never reflows — which matters more now than
+// it did under monospace, because the display face is
+// proportional and the roles are different widths.
+//
+// The name is the page's <h1>, so this is a <p>: the roles are
+// exposed once, in full, to assistive tech via an sr-only run
+// rather than streamed a character at a time.
 // ============================================================
 import { useEffect, useMemo, useState } from "react";
 
@@ -59,7 +67,7 @@ export default function RotatingRole({ roles, className }: RotatingRoleProps) {
     return () => clearTimeout(timer);
   }, [count, deleting, index, roles, reduced]);
 
-  // With reduced motion, swap whole words on a plain interval instead.
+  // With reduced motion, swap whole words on a plain interval.
   useEffect(() => {
     if (!reduced) return;
     const timer = setInterval(
@@ -72,16 +80,19 @@ export default function RotatingRole({ roles, className }: RotatingRoleProps) {
   const visible = reduced ? roles[index] : roles[index].slice(0, count);
 
   return (
-    // The heading keeps a stable accessible name; screen readers get the
-    // full list once rather than a character-by-character stream.
-    <h1 className={className} aria-label={roles.join(", ")}>
-      <span className="relative inline-block text-left align-top" aria-hidden="true">
+    <p className={className}>
+      <span className="sr-only">{roles.join(", ")}</span>
+      <span
+        className="relative inline-block text-left align-top"
+        aria-hidden="true"
+      >
         <span className="invisible">{longest}</span>
         <span className="absolute left-0 top-0 whitespace-pre">
-          {visible}
-          <span className="hero-caret" />
+          {/* A flat ink shape is printed behind the live role. */}
+          <span className="ink-behind">{visible}</span>
+          <span className="ink-caret" />
         </span>
       </span>
-    </h1>
+    </p>
   );
 }

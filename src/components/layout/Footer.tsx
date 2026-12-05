@@ -1,9 +1,12 @@
 // ============================================================
-// Footer — three columns: identity, quick links, connect.
+// Footer — the colophon. Three columns: identity, quick links,
+// connect, closed with a printed rule.
 // ============================================================
 import { FiGithub, FiLinkedin, FiMail, FiCode, FiArrowUp } from "react-icons/fi";
 import { Link } from "react-scroll";
 import { personalInfo } from "../../data/resumeData";
+import { Halftone, Misregister, SpotIllustration } from "../ink";
+import { tilt } from "../../lib/press";
 
 const QUICK_LINKS = [
   { label: "about", to: "about" },
@@ -28,31 +31,38 @@ const TITLES = [
 
 export default function Footer() {
   return (
-    <footer className="border-t-2 border-ink px-6 py-12 sm:px-8 lg:px-16 xl:px-24">
-      <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-2 lg:grid-cols-3">
+    <footer className="plate-group px-6 pb-14 pt-12 sm:px-10 lg:px-20 xl:px-28">
+      <Halftone
+        ink={2}
+        pitch="coarse"
+        className="left-[12%] bottom-[-10%] h-48 w-[40%] rounded-blob"
+      />
+
+      {/* The rule that closes the book. */}
+      <div className="rule-ink" aria-hidden="true" />
+
+      <div className="above-plate mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
         {/* Identity */}
         <div>
-          <p className="font-mono text-lg text-secondary dark:text-white">
-            {personalInfo.name}
+          <p className="font-display text-2xl font-bold text-strong">
+            <Misregister seed="footer-name" ink={1}>
+              {personalInfo.name}
+            </Misregister>
           </p>
-          <ul className="mt-3 space-y-1">
+          <ul className="mt-4 space-y-1.5">
             {TITLES.map((title) => (
-              <li
-                key={title}
-                className="font-mono text-xs text-secondary-light dark:text-white/70"
-              >
+              <li key={title} className="text-sm text-soft">
                 {title}
               </li>
             ))}
           </ul>
+          <SpotIllustration name="cloud" className="mt-6 h-16 w-16" />
         </div>
 
         {/* Quick links */}
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-widest text-secondary-light dark:text-white/60">
-            Quick Links
-          </p>
-          <ul className="mt-3 space-y-2">
+          <p className="label-cap">Quick Links</p>
+          <ul className="mt-4 space-y-2.5">
             {QUICK_LINKS.map((link) => (
               <li key={link.to}>
                 <Link
@@ -60,9 +70,10 @@ export default function Footer() {
                   smooth
                   duration={500}
                   offset={-64}
-                  className="cursor-pointer font-mono text-xs text-secondary dark:text-white/85 hover:text-primary dark:hover:text-primary-light"
+                  className="inline-block cursor-pointer font-semibold text-accent underline decoration-2 underline-offset-4"
+                  style={{ transform: `rotate(${tilt(`f-${link.to}`, 0.8)}deg)` }}
                 >
-                  [{link.label}]
+                  {link.label}
                 </Link>
               </li>
             ))}
@@ -71,19 +82,18 @@ export default function Footer() {
 
         {/* Connect */}
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-widest text-secondary-light dark:text-white/60">
-            Connect
-          </p>
-          <ul className="mt-3 space-y-2">
+          <p className="label-cap">Connect</p>
+          <ul className="mt-4 space-y-2.5">
             {CONNECT.map(({ href, icon: ConnectIcon, label }) => (
               <li key={label}>
                 <a
                   href={href}
                   target={href.startsWith("mailto:") ? undefined : "_blank"}
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 font-mono text-xs text-secondary dark:text-white/85 hover:text-primary dark:hover:text-primary-light"
+                  className="inline-flex items-center gap-2 font-semibold text-accent underline decoration-2 underline-offset-4"
+                  style={{ transform: `rotate(${tilt(`c-${label}`, 0.8)}deg)` }}
                 >
-                  <ConnectIcon className="h-3.5 w-3.5" />
+                  <ConnectIcon className="h-4 w-4" aria-hidden="true" />
                   {label}
                 </a>
               </li>
@@ -92,19 +102,25 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto mt-10 flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t-2 border-ink/20 pt-6 dark:border-white/20">
-        <p className="font-mono text-xs text-secondary-light dark:text-white/60">
-          &copy; {new Date().getFullYear()} All rights reserved
-        </p>
-        <Link
-          to="hero"
-          smooth
-          duration={500}
-          className="group inline-flex cursor-pointer items-center gap-2 font-mono text-xs text-secondary dark:text-white/85 hover:text-primary dark:hover:text-primary-light"
-        >
-          Back to top
-          <FiArrowUp className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5" />
-        </Link>
+      <div className="above-plate mt-12">
+        <div className="rule-dots" aria-hidden="true" />
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+          <p className="label-cap">
+            &copy; {new Date().getFullYear()} &middot; printed in three inks
+          </p>
+          <Link
+            to="hero"
+            smooth
+            duration={500}
+            className="group inline-flex cursor-pointer items-center gap-2 font-semibold text-accent underline decoration-2 underline-offset-4"
+          >
+            Back to top
+            <FiArrowUp
+              className="h-4 w-4 transition-transform group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
+          </Link>
+        </div>
       </div>
     </footer>
   );

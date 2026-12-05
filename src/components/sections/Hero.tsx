@@ -1,14 +1,22 @@
 // ============================================================
-// Hero — full-height, centred, single column. The headline is
-// the role (not the name), set huge in monospace at NORMAL
-// weight: the scale carries it, so bolding would overpower.
+// Hero — the cover of the book.
+//
+// Three decorative ink plates cross behind the type: a pink blob,
+// a blue blob and a yellow screen band. They are positioned to
+// OVERLAP on purpose — that is where the page shows what three
+// inks can do (pink x blue = plum, blue x yellow = green). Without
+// deliberate crossings the ink system is just three flat colours.
+//
+// The plates are all clear of the headline's own box, so nothing
+// readable ever sits on a dot screen.
 // ============================================================
-import { motion } from "framer-motion";
 import { FiArrowDown, FiDownload, FiGithub, FiLinkedin, FiMail, FiCode } from "react-icons/fi";
 import { Link } from "react-scroll";
 import { personalInfo, stats } from "../../data/resumeData";
 import Button from "../ui/Button";
 import RotatingRole from "../ui/RotatingRole";
+import { Halftone, InkReveal, InkShape, Misregister, SpotIllustration } from "../ink";
+import { tilt } from "../../lib/press";
 
 const SOCIALS = [
   { href: personalInfo.github, icon: FiGithub, label: "GitHub" },
@@ -17,108 +25,139 @@ const SOCIALS = [
   { href: `mailto:${personalInfo.email}`, icon: FiMail, label: "Email" },
 ];
 
-const rise = (delay: number) => ({
-  initial: { opacity: 0, y: 20 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.5, delay, ease: "easeOut" as const },
-});
-
 export default function Hero() {
   return (
     <section
       id="hero"
-      /* Top padding must clear the fixed h-16 (64px) navbar and then add
-         breathing room on top of it — otherwise the headline renders
-         underneath the nav rather than below it. */
-      className="hero-shell relative flex items-center justify-center px-6 pb-16 pt-28 sm:px-8 sm:pt-32 lg:px-16 xl:px-24"
+      /* Top padding clears the fixed h-16 navbar and then adds
+         breathing room, so the headline sits below the nav rather
+         than underneath it. */
+      className="hero-shell plate-group flex items-center px-6 pb-24 pt-28 sm:px-10 sm:pt-32 lg:px-20 xl:px-28"
     >
-      {/* Faint 2px grid, echoing the border language */}
-      <div
-        className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-70"
-        aria-hidden="true"
-      >
-        <div className="hero-grid h-full w-full max-w-5xl" />
-      </div>
+      {/* ── The ink plates. Decorative, inert, deliberately crossing. ── */}
+      <InkShape
+        seed="hero-plate-pink"
+        mode="blob"
+        ink={1}
+        flat
+        className="-right-16 top-[12%] h-[22rem] w-[22rem] sm:right-[4%] sm:h-[26rem] sm:w-[26rem]"
+      />
+      <InkShape
+        seed="hero-plate-blue"
+        mode="blob"
+        ink={2}
+        pitch="coarse"
+        className="-right-6 top-[32%] h-[18rem] w-[18rem] sm:right-[14%] sm:h-[22rem] sm:w-[22rem]"
+      />
+      <Halftone
+        ink={3}
+        pitch="coarse"
+        className="bottom-[8%] left-[-6%] h-44 w-[60%] rounded-blob"
+      />
 
-      <div className="relative z-10 w-full text-center">
-        <motion.div {...rise(0)}>
+      <div className="above-plate w-full">
+        <InkReveal layer={0}>
+          <p className="label-cap mb-5">Backend engineer &middot; New Delhi</p>
+        </InkReveal>
+
+        {/* The name, set largest, in the display face. This is the
+            book's title page. */}
+        <InkReveal layer={0}>
+          <h1 className="font-display text-[3.4rem] font-extrabold leading-[0.95] text-strong sm:text-7xl lg:text-8xl">
+            <Misregister seed={personalInfo.name} ink={1}>
+              {personalInfo.name}
+            </Misregister>
+          </h1>
+        </InkReveal>
+
+        {/* The rotating role gets a flat ink shape printed behind it.
+            The plate overprints the blobs it crosses. */}
+        <InkReveal layer={1} className="mt-6">
           <RotatingRole
             roles={personalInfo.roles}
-            className="hero-role mb-6 font-mono font-normal text-secondary dark:text-white"
+            className="font-display text-2xl font-semibold text-strong sm:text-4xl"
           />
-          <p className="font-mono text-xl font-light text-secondary-light dark:text-white sm:text-2xl">
-            Building systems that hold up under load
+        </InkReveal>
+
+        <InkReveal layer={2} className="mt-7">
+          <p className="copy max-w-copy text-lg">
+            I&rsquo;m a Python and Django developer building scalable backend
+            systems &mdash; high-throughput APIs, ETL pipelines and
+            AI-integrated services that hold up under load.
           </p>
-        </motion.div>
+        </InkReveal>
 
-        <motion.div {...rise(0.15)} className="mx-auto mt-8 max-w-3xl">
-          <p className="font-mono text-lg leading-relaxed text-secondary-light dark:text-white/90">
-            I&rsquo;m {personalInfo.name}, a Python and Django developer
-            passionate about building scalable backend systems and solving
-            real-world problems.
-          </p>
-        </motion.div>
+        <InkReveal layer={0} className="mt-10">
+          <div className="flex flex-wrap items-center gap-4">
+            <Button href={personalInfo.resumeUrl} download variant="ink" seed="resume">
+              <FiDownload className="h-4 w-4" />
+              View Resume
+            </Button>
+            <Link to="contact" smooth duration={500} offset={-64}>
+              <Button seed="get-in-touch">Get in touch</Button>
+            </Link>
+          </div>
+        </InkReveal>
 
-        <motion.div
-          {...rise(0.3)}
-          className="mt-10 flex flex-wrap items-center justify-center gap-4"
-        >
-          <Button href={personalInfo.resumeUrl} download variant="solid">
-            <FiDownload className="h-4 w-4" />
-            View Resume
-          </Button>
-          <Link to="contact" smooth duration={500} offset={-64}>
-            <Button>Get in touch</Button>
-          </Link>
-        </motion.div>
+        <InkReveal layer={1} className="mt-7">
+          <ul className="flex items-center gap-2.5">
+            {SOCIALS.map(({ href, icon: SocialIcon, label }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  target={href.startsWith("mailto:") ? undefined : "_blank"}
+                  rel="noopener noreferrer"
+                  className="press-btn"
+                  style={{ ["--btn-tilt" as string]: `${tilt(label, 1.4)}deg` }}
+                  aria-label={label}
+                >
+                  <span aria-hidden="true" className="press-btn__fill" />
+                  <span className="press-btn__label !p-3">
+                    <SocialIcon className="h-4 w-4" />
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </InkReveal>
 
-        <motion.div
-          {...rise(0.4)}
-          className="mt-6 flex items-center justify-center gap-3"
-        >
-          {SOCIALS.map(({ href, icon: SocialIcon, label }) => (
-            <a
-              key={label}
-              href={href}
-              target={href.startsWith("mailto:") ? undefined : "_blank"}
-              rel="noopener noreferrer"
-              className="flex h-10 w-10 items-center justify-center rounded-md border-2 border-ink bg-page text-secondary transition-colors hover:bg-sky dark:text-white"
-              aria-label={label}
-            >
-              <SocialIcon className="h-4 w-4" />
-            </a>
+        {/* Stats as four hand-cut shapes, each on a different drum
+            pass so the row prints ink by ink. */}
+        <ul className="mt-14 grid max-w-3xl grid-cols-2 gap-5 sm:grid-cols-4">
+          {stats.map((stat, i) => (
+            <li key={stat.label}>
+              <InkReveal layer={i % 3}>
+                <InkShape
+                  seed={stat.label}
+                  ink={((i % 3) + 1) as 1 | 2 | 3}
+                  edgeInk={(((i + 1) % 3) + 1) as 1 | 2 | 3}
+                  interactive
+                  className="h-full px-4 py-4"
+                  as="div"
+                >
+                  <p className="font-display text-3xl font-extrabold text-strong">
+                    {stat.value}
+                  </p>
+                  <p className="label-cap mt-1.5">{stat.label}</p>
+                </InkShape>
+              </InkReveal>
+            </li>
           ))}
-        </motion.div>
+        </ul>
 
-        {/* Stat row — each a pressable card */}
-        <motion.div
-          {...rise(0.5)}
-          className="mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-4 sm:grid-cols-4"
-        >
-          {stats.map((stat) => (
-            <div key={stat.label} className="card-minimal p-4">
-              <p className="font-mono text-2xl text-ink dark:text-white">
-                {stat.value}
-              </p>
-              <p className="mt-1 font-mono text-[11px] text-ink/70 dark:text-white/70">
-                {stat.label}
-              </p>
-            </div>
-          ))}
-        </motion.div>
-
-        <motion.div {...rise(0.7)} className="mt-16 flex justify-center">
+        <InkReveal layer={2} className="mt-16">
           <Link
             to="about"
             smooth
             duration={500}
             offset={-64}
-            className="group flex cursor-pointer flex-col items-center gap-2 font-mono text-xs text-secondary-light dark:text-white/70"
+            className="group inline-flex cursor-pointer items-center gap-3"
           >
-            scroll
-            <FiArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-1" />
+            <SpotIllustration name="terminal" className="h-10 w-10" />
+            <span className="label-cap">Read on</span>
+            <FiArrowDown className="h-4 w-4 text-ink2" aria-hidden="true" />
           </Link>
-        </motion.div>
+        </InkReveal>
       </div>
     </section>
   );

@@ -1,115 +1,136 @@
 // ============================================================
-// Experience — centred timeline, cards alternating left/right.
-// Achievements stay collapsed until the card is hovered, which
-// keeps the spine scannable. On small screens (no hover) they
-// are always open, and focus-within opens them for keyboards.
+// Experience — a centred spine with shapes alternating left and
+// right. The spine is a band of ink-2 dots rather than a 2px
+// line, and each node is a small flat ink disc.
+//
+// Achievements stay collapsed until the shape is hovered, which
+// keeps the spine scannable. On small screens (no hover) they are
+// always open, and focus-within opens them for keyboards — the
+// behaviour is unchanged from before, only the surface is.
 // ============================================================
-import { FiMapPin, FiCalendar, FiArrowRight } from "react-icons/fi";
+import { FiMapPin, FiCalendar } from "react-icons/fi";
 import { experience } from "../../data/resumeData";
 import SectionHeader from "../ui/SectionHeader";
-import Reveal from "../ui/Reveal";
-import SketchCard from "../ui/SketchCard";
 import Badge from "../ui/Badge";
-import { Icon } from "../ui/IconMap";
+import { Halftone, InkReveal, InkShape, SpotIllustration } from "../ink";
 
 const STACK: Record<string, string[]> = {
   "CreditXchange.AI": ["Python", "Django", "Pandas", "AWS S3", "Redis"],
   "Growth for Impact": ["Python", "ETL", "SMTP", "PostgreSQL"],
 };
 
+/** A spot illustration per role, so the spine reads as a picture book. */
+const SPOT = ["signal", "pipeline"] as const;
+
 export default function Experience() {
   return (
-    <section id="experience" className="section">
-      <SectionHeader
-        title="Experience"
-        subtitle="Production work across algorithmic trading, data engineering and AI-integrated backends. Hover a role to expand its achievements."
+    <section id="experience" className="section plate-group">
+      <Halftone
+        ink={2}
+        pitch="coarse"
+        className="left-[6%] top-[6%] h-64 w-[40%] rounded-blob"
       />
 
-      <div className="relative mx-auto max-w-6xl">
-        {/* Timeline spine */}
-        <div
-          className="absolute bottom-0 left-1/2 top-0 hidden w-0.5 -translate-x-1/2 bg-primary/20 dark:bg-white/20 md:block"
-          aria-hidden="true"
+      <div className="above-plate">
+        <SectionHeader
+          kicker="chapter three"
+          title="Experience"
+          subtitle="Production work across algorithmic trading, data engineering and AI-integrated backends. Hover a role to open its achievements."
+          spot="signal"
         />
 
-        <div className="space-y-12">
-          {experience.map((exp, index) => {
-            const onLeft = index % 2 === 0;
-            return (
-              <Reveal key={exp.company} delay={index * 0.1}>
-                <div className="group relative">
-                  {/* Spine node */}
-                  <div
-                    className="absolute left-1/2 top-6 z-10 hidden h-3 w-3 -translate-x-1/2 rounded-full border-2 border-page bg-primary transition-transform group-hover:scale-150 dark:bg-white md:block"
-                    aria-hidden="true"
-                  />
+        <div className="relative mx-auto max-w-6xl">
+          {/* The spine: a 6px band of ink-2 dots. A printed rule. */}
+          <div
+            className="ht-2 absolute bottom-0 left-1/2 top-0 hidden w-1.5 -translate-x-1/2 overprint md:block"
+            style={{ opacity: "var(--coverage)" }}
+            aria-hidden="true"
+          />
 
-                  <div
-                    className={
-                      onLeft
-                        ? "md:mr-auto md:w-[calc(50%-2rem)] md:pr-8"
-                        : "md:ml-auto md:w-[calc(50%-2rem)] md:pl-8"
-                    }
-                  >
-                    <SketchCard seed={exp.company} className="p-6">
-                      <div className="flex items-start gap-3">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center sketch-badge border-2 border-ink bg-page text-ink dark:text-white">
-                          <Icon iconKey={exp.iconKey} className="h-4 w-4" />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <h3 className="font-mono text-xl text-ink dark:text-white">
-                            {exp.company}
-                          </h3>
-                          <p className="mt-1 font-mono text-sm text-ink/80 dark:text-white/85">
-                            {exp.role}
-                          </p>
+          <div className="space-y-16">
+            {experience.map((exp, index) => {
+              const onLeft = index % 2 === 0;
+              return (
+                <InkReveal key={exp.company} layer={index % 3}>
+                  <div className="group relative">
+                    {/* Spine node: a flat ink disc, hand-cut. Set in
+                        op-13, not bare pink — the node marks position
+                        on the timeline, so it owes 3:1 and pink on
+                        cream is 2.98:1. */}
+                    <div
+                      className="absolute left-1/2 top-8 z-10 hidden h-5 w-5 -translate-x-1/2 rounded-blob bg-op13 md:block"
+                      aria-hidden="true"
+                    />
+
+                    <div
+                      className={
+                        onLeft
+                          ? "md:mr-auto md:w-[calc(50%-2.5rem)] md:pr-10"
+                          : "md:ml-auto md:w-[calc(50%-2.5rem)] md:pl-10"
+                      }
+                    >
+                      <InkShape
+                        seed={exp.company}
+                        ink={((index % 3) + 1) as 1 | 2 | 3}
+                        edgeInk={(((index + 1) % 3) + 1) as 1 | 2 | 3}
+                        interactive
+                        className="p-7"
+                      >
+                        <div className="flex items-start gap-4">
+                          <SpotIllustration
+                            name={SPOT[index % SPOT.length]}
+                            className="h-12 w-12"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <h3 className="text-2xl">{exp.company}</h3>
+                            <p className="mt-1 font-semibold text-soft">{exp.role}</p>
+                          </div>
                         </div>
-                      </div>
 
-                      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-ink/70 dark:text-white/70">
-                        <span className="inline-flex items-center gap-1.5">
-                          <FiCalendar className="h-3 w-3" />
-                          {exp.period}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5">
-                          <FiMapPin className="h-3 w-3" />
-                          {exp.location}
-                        </span>
-                        <Badge label={exp.type} size="sm" />
-                      </div>
+                        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2.5">
+                          <span className="label-cap inline-flex items-center gap-1.5">
+                            <FiCalendar className="h-3 w-3" aria-hidden="true" />
+                            {exp.period}
+                          </span>
+                          <span className="label-cap inline-flex items-center gap-1.5">
+                            <FiMapPin className="h-3 w-3" aria-hidden="true" />
+                            {exp.location}
+                          </span>
+                          <Badge label={exp.type} size="sm" />
+                        </div>
 
-                      {/* Stack */}
-                      <div className="mt-4 flex flex-wrap gap-1.5">
-                        {(STACK[exp.company] ?? []).map((tech) => (
-                          <Badge key={tech} label={tech} size="sm" />
-                        ))}
-                      </div>
+                        {/* Stack */}
+                        <div className="mt-5 flex flex-wrap gap-2">
+                          {(STACK[exp.company] ?? []).map((tech) => (
+                            <Badge key={tech} label={tech} size="sm" />
+                          ))}
+                        </div>
 
-                      {/* Expands on hover (always open where hover doesn't exist) */}
-                      <div className="max-h-[2000px] overflow-hidden opacity-100 transition-all duration-500 ease-in-out md:max-h-0 md:opacity-0 md:group-focus-within:max-h-[2000px] md:group-focus-within:opacity-100 md:group-hover:max-h-[2000px] md:group-hover:opacity-100">
-                        <div className="mt-6 space-y-3 border-t-2 border-ink/20 pt-6 dark:border-white/20">
-                          <p className="font-mono text-[10px] uppercase tracking-widest text-ink/60 dark:text-white/60">
-                            Key achievements
-                          </p>
-                          <ul className="space-y-3">
+                        {/* Opens on hover; always open where hover
+                            does not exist. */}
+                        <div className="max-h-[2000px] overflow-hidden opacity-100 transition-all duration-500 ease-in-out md:max-h-0 md:opacity-0 md:group-focus-within:max-h-[2000px] md:group-focus-within:opacity-100 md:group-hover:max-h-[2000px] md:group-hover:opacity-100">
+                          <div className="rule-dots mt-7" aria-hidden="true" />
+                          <p className="label-cap mt-6">Key achievements</p>
+                          <ul className="mt-3 space-y-3">
                             {exp.responsibilities.map((resp) => (
-                              <li
-                                key={resp}
-                                className="flex gap-2 font-mono text-sm leading-relaxed text-ink/85 dark:text-white/85"
-                              >
-                                <FiArrowRight className="mt-1 h-3 w-3 shrink-0" />
-                                <span>{resp}</span>
+                              <li key={resp} className="flex gap-3 text-body">
+                                {/* A printed dot, not an arrow glyph. */}
+                                <span
+                                  aria-hidden="true"
+                                  className="mt-2 h-2 w-2 shrink-0 rounded-blob bg-ink2"
+                                />
+                                <span className="copy text-[0.9375rem]">{resp}</span>
                               </li>
                             ))}
                           </ul>
                         </div>
-                      </div>
-                    </SketchCard>
+                      </InkShape>
+                    </div>
                   </div>
-                </div>
-              </Reveal>
-            );
-          })}
+                </InkReveal>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>
