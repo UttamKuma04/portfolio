@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "ink": "node scripts/ink-check.mjs"
+    "ink": "node scripts/ink-check.mjs",
+    "og": "node scripts/og-image.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.40.0",
