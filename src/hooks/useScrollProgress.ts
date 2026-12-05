@@ -1,5 +1,5 @@
 // ============================================================
-// useScrollProgress: returns scroll percentage (0 to 100)
+// useScrollProgress — returns scroll percentage (0–100)
 // ============================================================
 import { useState, useEffect } from "react";
 

@@ -1,56 +1,19 @@
 // ============================================================
-// Projects: documentation entries. Uniform, table-like: title,
-// one-line summary, stack as mono tokens, outcome bullets, and
-// links to repo and live.
-//
-// ┌─ ON METRIC STRIPS: THERE ARE NONE HERE, DELIBERATELY ───┐
-// │ The brief asks for a metric strip on projects "with      │
-// │ genuine measurable results". No project in                │
-// │ resumeData.ts contains a single measurable number. Not   │
-// │ an uptime figure, not a latency percentile, not a         │
-// │ throughput count. Checked every description and every     │
-// │ features[] entry across all six.                          │
-// │                                                           │
-// │ So nothing is rendered. Writing "99.9% UPTIME" under      │
-// │ PingBEAT would be trivially easy and completely           │
-// │ fabricated, and one invented figure would discredit the   │
-// │ three real ones in the Experience table above.            │
-// │                                                           │
-// │ // TODO: supply real metrics. To add one, put a figure    │
-// │ // you can stand behind in PROJECT_METRICS below, keyed   │
-// │ // by project title, with a `source` saying where it came │
-// │ // from (a dashboard, a load test, a billing page).       │
-// │ // MetricStrip renders nothing until then.                │
-// └───────────────────────────────────────────────────────────┘
-//
-// Sparklines are absent for the same reason: a sparkline needs a
-// time series, and there is no time-series data here at all.
+// Projects — a uniform two-up grid.
+// These cards all carry the same kind of content (title, blurb,
+// three features, stack, links), so they get the same width. A
+// bento of mixed spans was tried and reads as broken here: at
+// col-span-1 the title and category badge both break mid-word,
+// and the row stretches its wide neighbour to match.
 // ============================================================
 import { useMemo, useState } from "react";
 import { FiArrowUpRight, FiGithub } from "react-icons/fi";
 import { projects } from "../../data/resumeData";
-import Button from "../ui/Button";
-import { MetricStrip, MonoToken, SectionLabel, StatusDot } from "../docs";
-import type { Metric } from "../docs";
-
-// Empty on purpose. See the block comment above before adding.
-// TODO: supply real metric
-const PROJECT_METRICS: Record<string, Metric[]> = {};
-
-/**
- * Deployment state, derived from the data and nothing else.
- *
- * `liveDemo: "#"` is the sentinel resumeData uses for "no public
- * deployment". This reports whether a live URL EXISTS. It is not
- * an uptime check, because nothing here polls anything, and a
- * green dot that implied "up right now" would be an invented
- * instrument reading.
- */
-function deployment(liveDemo: string) {
-  return liveDemo && liveDemo !== "#"
-    ? { status: "ok" as const, label: "Live deployment" }
-    : { status: "warn" as const, label: "Source only, no live deployment" };
-}
+import SectionHeader from "../ui/SectionHeader";
+import Reveal from "../ui/Reveal";
+import SketchCard from "../ui/SketchCard";
+import Badge from "../ui/Badge";
+import { Icon } from "../ui/IconMap";
 
 export default function Projects() {
   const categories = useMemo(
@@ -64,100 +27,107 @@ export default function Projects() {
 
   return (
     <section id="projects" className="section">
-      <SectionLabel>04 / Projects</SectionLabel>
-      <h2 className="mt-4 text-24">Projects</h2>
-
-      <p className="prose mt-6 text-16">
-        Monitoring, data review, CRM, proctoring, pharmacy and commerce. Four
-        are live.
-      </p>
+      <SectionHeader
+        title="Projects"
+        subtitle="Monitoring, data review, CRM, proctoring and commerce — each built end to end. Two are live; the rest ship with source."
+      />
 
       {categories.length > 2 && (
-        <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+        <Reveal className="mb-10 flex flex-wrap justify-center gap-3">
           {categories.map((category) => (
             <button
               key={category}
-              type="button"
               onClick={() => setActive(category)}
               aria-pressed={active === category}
-              className="btn"
+              className={`btn-outline btn-sm font-mono ${
+                active === category ? "btn-solid" : ""
+              }`}
             >
               {category}
             </button>
           ))}
-        </div>
+        </Reveal>
       )}
 
-      {/* Uniform entries separated by hairlines. No cards, no grid. */}
-      <ul className="mt-12">
-        {filtered.map((project) => {
-          const deploy = deployment(project.liveDemo);
-
-          return (
-            <li
-              key={project.title}
-              className="border-t py-8 first:border-t-0 first:pt-0"
-            >
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2">
-                <h3 className="text-20">{project.title}</h3>
-                <StatusDot status={deploy.status} label={deploy.label} />
-                <span className="section-label ml-auto">{project.category}</span>
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 md:grid-cols-2">
+        {filtered.map((project, index) => (
+          <Reveal
+            key={project.title}
+            delay={index * 0.08}
+            className="h-full"
+          >
+            <SketchCard seed={project.title} className="flex h-full flex-col p-6">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center sketch-badge border-2 border-ink bg-page text-ink dark:text-white">
+                    <Icon iconKey={project.iconKey} className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="truncate font-mono text-xl text-ink dark:text-white">
+                      {project.title}
+                    </h3>
+                    <p className="mt-0.5 font-mono text-xs text-ink/70 dark:text-white/70">
+                      {project.subtitle}
+                    </p>
+                  </div>
+                </div>
+                <span className="shrink-0">
+                  <Badge label={project.category} size="sm" />
+                </span>
               </div>
 
-              <p className="mt-1 text-14 text-ink-muted">{project.subtitle}</p>
+              <p className="mt-5 font-mono text-sm leading-relaxed text-ink/85 dark:text-white/85">
+                {project.description}
+              </p>
 
-              <p className="prose mt-4 text-16">{project.description}</p>
-
-              <ul className="doc-list mt-4">
-                {project.features.map((feature) => (
-                  <li key={feature}>{feature}</li>
-                ))}
-              </ul>
-
-              {/* Stack as mono tokens. */}
-              <ul className="mt-6 flex flex-wrap gap-2">
-                {project.technologies.map((tech) => (
-                  <li key={tech}>
-                    <MonoToken>{tech}</MonoToken>
+              <ul className="mt-5 space-y-2">
+                {project.features.slice(0, 3).map((feature) => (
+                  <li
+                    key={feature}
+                    className="flex gap-2 font-mono text-xs leading-relaxed text-ink/75 dark:text-white/75"
+                  >
+                    <span aria-hidden="true">&rarr;</span>
+                    <span>{feature}</span>
                   </li>
                 ))}
               </ul>
 
-              {/* Renders nothing: PROJECT_METRICS is empty until real
-                  figures exist. Wired up so adding one is a data edit. */}
-              <MetricStrip
-                className="mt-6"
-                label={`${project.title} measured outcomes`}
-                metrics={PROJECT_METRICS[project.title] ?? []}
-              />
+              <div className="mt-5 flex flex-wrap gap-1.5">
+                {project.technologies.map((tech) => (
+                  <Badge key={tech} label={tech} size="sm" />
+                ))}
+              </div>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Button
+              <div className="mt-auto flex items-center gap-4 border-t-2 border-ink/20 pt-5 dark:border-white/20">
+                <a
                   href={project.github}
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 font-mono text-sm text-ink hover:underline dark:text-white"
                 >
-                  <FiGithub className="h-4 w-4" aria-hidden="true" />
-                  Repository
-                </Button>
-
+                  <FiGithub className="h-3.5 w-3.5" />
+                  Source
+                </a>
                 {project.liveDemo !== "#" ? (
-                  <Button
+                  <a
                     href={project.liveDemo}
                     target="_blank"
                     rel="noopener noreferrer"
+                    className="group/link inline-flex items-center gap-1.5 font-mono text-sm text-ink hover:underline dark:text-white"
                   >
-                    Live
-                    <FiArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </Button>
+                    Live demo
+                    <FiArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/link:translate-x-0.5" />
+                  </a>
                 ) : (
-                  <span className="section-label">No public deployment</span>
+                  <span className="font-mono text-xs text-ink/55 dark:text-white/55">
+                    demo soon
+                  </span>
                 )}
               </div>
-            </li>
-          );
-        })}
-      </ul>
+            </SketchCard>
+          </Reveal>
+        ))}
+      </div>
     </section>
   );
 }

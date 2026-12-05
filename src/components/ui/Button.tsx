@@ -1,15 +1,14 @@
 // ============================================================
-// Button: hairline edge, no fill, no shadow, no lift.
-//
-// One filled variant (`primary`) for the single primary action
-// per view, which is the only place a button carries the accent.
-// Hover is a 120ms colour change and nothing else moves.
+// Button — ink border + hard offset shadow. On hover it drops 2px
+// and the shadow halves; on press it drops the full 4px and the
+// shadow collapses, so the control reads as physically pushed.
 // ============================================================
 import type { ReactNode } from "react";
 
 interface ButtonProps {
   children: ReactNode;
-  variant?: "default" | "primary";
+  variant?: "outline" | "solid";
+  size?: "sm" | "md";
   href?: string;
   type?: "button" | "submit";
   onClick?: () => void;
@@ -18,13 +17,13 @@ interface ButtonProps {
   target?: string;
   rel?: string;
   disabled?: boolean;
-  "aria-pressed"?: boolean;
   "aria-label"?: string;
 }
 
 export default function Button({
   children,
-  variant = "default",
+  variant = "outline",
+  size = "md",
   href,
   type = "button",
   onClick,
@@ -35,7 +34,13 @@ export default function Button({
   disabled,
   ...rest
 }: ButtonProps) {
-  const classes = ["btn", variant === "primary" ? "btn-primary" : "", className]
+  const classes = [
+    "btn-outline",
+    variant === "solid" ? "btn-solid" : "",
+    size === "sm" ? "btn-sm" : "",
+    "font-mono",
+    className,
+  ]
     .filter(Boolean)
     .join(" ");
 

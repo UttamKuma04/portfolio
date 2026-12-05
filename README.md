@@ -1,165 +1,158 @@
-# Uttam Kumar — Portfolio
+# 🚀 Uttam Kumar — Portfolio Website
 
-A backend-engineer portfolio built with **React + Vite + TypeScript + Tailwind
-CSS**, designed as technical documentation: precise, quiet, information-dense.
-One accent colour, a strict eight-step type scale, hairline rules instead of
-borders, and no decoration that is not carrying information.
+A premium, recruiter-focused portfolio website built with **React + Vite + TypeScript + Tailwind CSS**.
 
-The design system is documented in **[THEME.md](./THEME.md)** — read that before
-changing any colour or size.
+## ✨ Features
 
-## Design
+- 🌗 **Dark / Light Mode** — with localStorage persistence
+- ⚡ **Framer Motion** — smooth page animations throughout
+- 📱 **Mobile-First** — fully responsive on all devices
+- 🎨 **Glassmorphism** — premium UI effects
+- 📊 **Animated Skill Bars** — proficiency visualization
+- 🔍 **Project Filtering** — filter by category
+- 📜 **Scroll Progress Bar** — at the top of the page
+- ⬆️ **Back-to-Top Button** — smooth scroll utility
+- 🔄 **Loading Screen** — polished intro animation
+- 🔗 **Smooth Scrolling Navigation**
+- 🏷️ **SEO Optimized** — meta tags, Open Graph, Twitter Card
 
-- **One accent, and it is load-bearing.** A restrained blue, used for links,
-  active nav state, metric values and focus rings. Nothing else gets colour.
-- **A true 10-step cool grey ramp.** Surfaces are near-white `#FCFCFD` and
-  near-black `#0C0D0E`, never pure. Both themes are first-class.
-- **Hairlines, not boxes.** 1px of ink at 8% opacity. No elevation anywhere —
-  `boxShadow` is reduced to `none` in the Tailwind config, so it is unreachable.
-- **A strict type scale.** 12/13/14/16/20/24/32/44 and nothing else; Tailwind's
-  default scales are *replaced*, not extended, so off-scale sizes do not
-  compile. Headings tighten to −0.02em and stop at weight 600.
-- **Mono is reserved.** JetBrains Mono for code, file paths, tech names, metric
-  values and 12px uppercase labels. Never for body copy.
-- **Near-zero motion.** 120ms hover colour changes, an active nav state that
-  tracks scroll, and nothing else. No `@keyframes` in the build, no entrance
-  animations, no scroll reveals, no parallax.
-- **Numbers are real or absent.** See the metric rule in THEME.md.
-- **WCAG AA in both themes**, verified by a script rather than by eye.
+## 📋 Sections
 
-## Sections
+1. **Hero** — Animated intro, typewriter, stats card, social links
+2. **About** — Professional summary, education, career objective
+3. **Skills** — Categorized skill pills + proficiency bars
+4. **Experience** — Timeline-based work experience
+5. **Projects** — Filterable project cards (PingBEAT, PharmaCare)
+6. **Certifications** — Credential cards
+7. **Achievements** — Highlighted accomplishments
+8. **Resume** — Embedded PDF viewer + download button
+9. **Contact** — Contact form + social links
 
-Overview · About · Tech stack · Experience · Projects · Credentials ·
-Highlights · Resume · Contact
-
-A sticky left sidebar carries the section list on desktop (a docs table of
-contents, with the active item tracking scroll position) and collapses to a
-sticky top bar on mobile.
-
-## Tech stack
+## 🛠️ Tech Stack
 
 | Category | Tech |
-|---|---|
-| Framework | React 19 + Vite 8 |
+|----------|------|
+| Framework | React 18 + Vite |
 | Language | TypeScript |
-| Styling | Tailwind CSS v3 + CSS custom properties |
-| Body font | Inter (self-hosted, latin subset) |
-| Mono font | JetBrains Mono (self-hosted, latin subset) |
+| Styling | Tailwind CSS v3 |
+| Animations | Framer Motion |
 | Icons | React Icons |
-| Scroll spy | React Scroll |
-| Contact backend | AWS Lambda (Function URL) → SES |
+| Fonts | Inter, Outfit, JetBrains Mono |
+| Scrolling | React Scroll |
 
-No animation library: `framer-motion` and `roughjs` were removed, since the
-design permits no animation beyond a 120ms hover transition. Runtime
-dependencies are four packages.
+## 🚀 Getting Started
 
-Both fonts are self-hosted from `src/styles/fonts/` — five latin-subset woff2
-files, 120KB total, `font-display: swap`, same-origin. There is no Google Fonts
-request, so no third-party connection has to be set up before text can paint.
+### Prerequisites
+- Node.js 18+ 
+- npm or pnpm
 
-## Getting started
+### Installation
 
 ```bash
+# Navigate to project directory
+cd Portfolio
+
+# Install dependencies
 npm install
-npm run dev          # http://localhost:5173
+
+# Start development server
+npm run dev
 ```
 
-## Scripts
+Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-| Script | What it does |
-|---|---|
-| `npm run dev` | Dev server |
-| `npm run build` | Typecheck (`tsc -b`) then production build to `dist/` |
-| `npm run preview` | Serve the production build locally |
-| `npm run lint` | ESLint |
-| `npm run contrast` | **The accessibility proof.** Resolves the token graph in `src/styles/theme.css`, checks every text/surface pairing the design uses against WCAG AA, and exits non-zero on a regression. Run after changing any colour. |
-
-## Changing the accent
-
-Set `--accent`, `--accent-strong` and `--accent-quiet` in both the `:root` and
-`.dark` blocks of `src/styles/theme.css`, then:
+### Build for Production
 
 ```bash
-npm run contrast
+npm run build
+npm run preview
 ```
 
-Nothing else needs to change — links, active nav state, metric values and focus
-rings all read from those three tokens. See [THEME.md](./THEME.md) for what
-every token group controls.
+## 📄 Adding Your Resume
 
-## Content
+Place your resume PDF in the `public` folder:
 
-All copy lives in `src/data/resumeData.ts` — personal info, skills, experience,
-projects, certifications, achievements, stats. The resume PDF goes in `public/`.
+```
+public/
+  resume.pdf   ← Your resume goes here
+```
 
-## Project structure
+## 🌐 Deployment
+
+### Deploy to Vercel (Recommended)
+
+```bash
+# Install Vercel CLI
+npm i -g vercel
+
+# Deploy
+vercel
+
+# Follow prompts:
+# - Framework: Vite
+# - Build command: npm run build
+# - Output directory: dist
+```
+
+Or connect your GitHub repo at [vercel.com](https://vercel.com) for automatic deployments.
+
+### Deploy to Netlify
+
+```bash
+# Install Netlify CLI
+npm i -g netlify-cli
+
+# Build first
+npm run build
+
+# Deploy
+netlify deploy --prod --dir=dist
+```
+
+Or drag-and-drop the `dist` folder at [app.netlify.com](https://app.netlify.com).
+
+### netlify.toml (optional, for SPA routing)
+
+```toml
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+```
+
+## 📁 Project Structure
 
 ```
 src/
 ├── components/
-│   ├── docs/          # the design-system primitives (SectionLabel,
-│   │                  #   HairlineRule, MonoToken, MetricTile, StatusDot,
-│   │                  #   DefinitionTable, SidebarNav)
-│   ├── layout/        # Footer
-│   ├── sections/      # the nine page sections
-│   └── ui/            # Button, ScrollProgress, BackToTop
-├── styles/
-│   ├── theme.css      # THE TOKEN FILE — the only file that names a value
-│   ├── fonts.css      # self-hosted @font-face declarations
-│   └── fonts/         # five latin-subset woff2 files
+│   ├── layout/        # Navbar, Footer
+│   ├── sections/      # All page sections
+│   └── ui/            # Reusable UI components
 ├── context/           # ThemeContext
-├── data/              # resumeData.ts — all copy lives here
-├── hooks/
-└── index.css          # mechanics only; names no colour or size literal
-infra/
-└── contact-lambda/    # the SES-backed contact endpoint
-scripts/
-└── contrast-check.mjs # npm run contrast
+├── data/              # resumeData.ts
+├── hooks/             # Custom React hooks
+├── types/             # TypeScript interfaces
+├── App.tsx
+├── main.tsx
+└── index.css
 ```
 
-## Deployment (AWS)
+## 🎨 Customization
 
-The site is a static build on **S3 behind CloudFront**, in account
-`564580818691` / `ap-south-1`.
+All content is centralized in `src/data/resumeData.ts`. Edit this file to update:
+- Personal info
+- Skills
+- Experience
+- Projects
+- Certifications
+- Achievements
 
-| Resource | Value |
-|---|---|
-| S3 bucket | `uttamkumar-portfolio-564580818691` |
-| CloudFront distribution | `EFFIUOEIEKKIC` |
-| URL | https://d2jm8e9ct81nzm.cloudfront.net |
-| Contact Lambda | `portfolio-contact` (Function URL → SES) |
-
-CloudFront serves `index.html` as the root object and maps 403/404 to
-`/index.html` with a 200, which is what makes the single-page app's anchors work
-on a direct hit. The bucket is private; access is via an Origin Access Control.
-
-### Deploy
-
-```bash
-# credentials (SSO)
-aws sso login --profile pingbeat-credits
-export AWS_PROFILE=pingbeat-credits
-
-npm run build
-
-# everything except index.html is content-hashed or static -> cache forever
-aws s3 sync dist/ s3://uttamkumar-portfolio-564580818691/ \
-  --delete --exclude desktop.ini --exclude index.html \
-  --cache-control "public,max-age=31536000,immutable"
-
-# index.html must never be cached, or a deploy is invisible
-aws s3 cp dist/index.html s3://uttamkumar-portfolio-564580818691/index.html \
-  --cache-control "no-cache,no-store,must-revalidate" \
-  --content-type "text/html"
-
-aws cloudfront create-invalidation --distribution-id EFFIUOEIEKKIC --paths '/*'
-```
-
-`desktop.ini` is excluded because Windows Explorer drops one into `public/` and
-Vite copies everything there into `dist/`.
-
-## Contact
+## 📞 Contact
 
 - Email: Uttamraj5050@gmail.com
-- GitHub: [github.com/UttamKuma04](https://github.com/UttamKuma04)
-- LinkedIn: [linkedin.com/in/uttam-kumar-ab5b78235](https://linkedin.com/in/uttam-kumar-ab5b78235/)
+- GitHub: github.com/uttamkuma04
+- LinkedIn: linkedin.com/in/uttam-kumar-ab5b78235/
+
+---
+
+Built with ❤️ by Uttam Kumar

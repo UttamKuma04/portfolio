@@ -1,10 +1,5 @@
 // ============================================================
-// ScrollProgress: a 2px accent rule at the top of the viewport.
-//
-// Kept because it reports reading position, which is
-// information. It is 2px of flat accent with no transition: the
-// width is driven directly by scroll, so animating it would make
-// it lag the thing it is measuring.
+// ScrollProgress — ink rule pinned to the top of the page.
 // ============================================================
 import { useScrollProgress } from "../../hooks/useScrollProgress";
 
@@ -13,7 +8,7 @@ export default function ScrollProgress() {
 
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-px origin-left bg-accent"
+      className="fixed inset-x-0 top-0 z-[60] h-1 origin-left bg-primary dark:bg-primary-light"
       style={{ transform: `scaleX(${progress / 100})` }}
       aria-hidden="true"
     />

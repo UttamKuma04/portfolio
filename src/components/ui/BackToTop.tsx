@@ -1,30 +1,37 @@
 // ============================================================
-// BackToTop: a hairline button, bottom right, mobile only.
+// BackToTop — ink-bordered square with the hard-shadow press.
 //
-// Hidden on desktop: the sticky sidebar already puts every
-// section one click away, so on a wide viewport this would be a
-// control that duplicates an existing one. On mobile the nav is
-// collapsed behind a toggle, so it earns its place.
-//
-// No entrance animation. It is simply present once you are far
-// enough down the page.
+// The entrance animation lives on an outer wrapper and the press
+// on the inner button, so framer-motion's inline `transform`
+// never competes with the CSS hover/active transform.
 // ============================================================
+import { AnimatePresence, motion } from "framer-motion";
 import { FiArrowUp } from "react-icons/fi";
 import { useScrollToTop } from "../../hooks/useScrollToTop";
 
 export default function BackToTop() {
   const { visible, scrollToTop } = useScrollToTop();
 
-  if (!visible) return null;
-
   return (
-    <button
-      type="button"
-      onClick={scrollToTop}
-      className="btn fixed bottom-4 right-4 z-40 !px-3 lg:hidden"
-      aria-label="Back to top"
-    >
-      <FiArrowUp className="h-4 w-4" aria-hidden="true" />
-    </button>
+    <AnimatePresence>
+      {visible && (
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 10 }}
+          transition={{ duration: 0.2 }}
+          className="fixed bottom-6 right-6 z-50"
+        >
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="btn-float"
+            aria-label="Back to top"
+          >
+            <FiArrowUp className="h-4 w-4" />
+          </button>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

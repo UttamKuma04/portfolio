@@ -1,5 +1,5 @@
 // ============================================================
-// ThemeContext: manages dark/light mode with localStorage
+// ThemeContext — manages dark/light mode with localStorage
 // ============================================================
 import React, { createContext, useContext, useEffect, useState } from "react";
 import type { Theme } from "../types";

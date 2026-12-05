@@ -1,20 +1,22 @@
 // ============================================================
-// Contact: a definition table of channels, then the form.
-//
-// The form logic is untouched: it posts to a Lambda Function URL
-// which sends via SES. The honeypot is still positioned
-// off-screen rather than display:none (which some bots detect)
-// and is never announced or tabbable.
-//
-// Status feedback is text first. The dot is a scan aid; the
-// sentence is the message, so the state survives for anyone who
-// cannot resolve the colour.
+// Contact — mono-brutalist form controls.
+// Posts to a Lambda Function URL which sends via SES, so a message
+// actually reaches the inbox. The previous mailto: handoff only
+// opened a draft in the visitor's mail client — anyone without one
+// configured (Gmail-in-browser, many phones) was silently dropped.
 // ============================================================
 import { useState } from "react";
+import {
+  FiGithub,
+  FiLinkedin,
+  FiMail,
+  FiMapPin,
+  FiArrowUpRight,
+} from "react-icons/fi";
 import { personalInfo } from "../../data/resumeData";
+import SectionHeader from "../ui/SectionHeader";
+import Reveal from "../ui/Reveal";
 import Button from "../ui/Button";
-import { DefinitionTable, SectionLabel, StatusDot } from "../docs";
-import type { DefinitionRow, Status } from "../docs";
 
 interface FormData {
   name: string;
@@ -25,7 +27,7 @@ interface FormData {
 
 const EMPTY: FormData = { name: "", email: "", subject: "", message: "" };
 
-type SendState = "idle" | "sending" | "sent" | "error";
+type Status = "idle" | "sending" | "sent" | "error";
 
 // Public Lambda Function URL -> SES. Public by necessity: a browser
 // form has to be able to call it. Abuse protection lives inside the
@@ -34,9 +36,42 @@ type SendState = "idle" | "sending" | "sent" | "error";
 const CONTACT_ENDPOINT =
   "https://tqvpio4p36oyc7ltgixwfhiz2a0selhz.lambda-url.ap-south-1.on.aws/";
 
+const CHANNELS = [
+  {
+    icon: FiMail,
+    label: "email",
+    value: personalInfo.email,
+    href: `mailto:${personalInfo.email}`,
+  },
+  {
+    icon: FiGithub,
+    label: "github",
+    value: "github.com/UttamKuma04",
+    href: personalInfo.github,
+  },
+  {
+    icon: FiLinkedin,
+    label: "linkedin",
+    value: "linkedin.com/in/uttam-kumar",
+    href: personalInfo.linkedin,
+  },
+  {
+    icon: FiMapPin,
+    label: "based in",
+    value: personalInfo.location,
+    href: undefined,
+  },
+];
+
+const fieldClass =
+  "w-full rounded-lg border-2 border-ink bg-page px-3 py-2.5 font-mono text-sm text-secondary placeholder:text-secondary-light/60 focus:outline-none focus:ring-2 focus:ring-primary dark:text-white dark:placeholder:text-white/40";
+
+const labelClass =
+  "mb-1.5 block font-mono text-xs uppercase tracking-wider text-ink/70 dark:text-white/70";
+
 export default function Contact() {
   const [form, setForm] = useState<FormData>(EMPTY);
-  const [state, setState] = useState<SendState>("idle");
+  const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
   // Honeypot. Hidden from people, commonly auto-filled by bots; the
   // Lambda silently discards any submission that fills it in.
@@ -46,17 +81,17 @@ export default function Contact() {
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-    if (state !== "sending") {
-      setState("idle");
+    if (status !== "sending") {
+      setStatus("idle");
       setError("");
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (state === "sending") return;
+    if (status === "sending") return;
 
-    setState("sending");
+    setStatus("sending");
     setError("");
 
     try {
@@ -69,172 +104,193 @@ export default function Contact() {
 
       if (!res.ok) {
         setError(data.error ?? "Something went wrong. Please try again.");
-        setState("error");
+        setStatus("error");
         return;
       }
 
       setForm(EMPTY);
-      setState("sent");
+      setStatus("sent");
     } catch {
       // Offline, DNS failure, or the request was blocked.
       setError("Could not reach the server. Please email me directly.");
-      setState("error");
+      setStatus("error");
     }
   };
 
-  const channels: DefinitionRow[] = [
-    {
-      term: "Email",
-      definition: (
-        <a href={`mailto:${personalInfo.email}`} className="break-all">
-          {personalInfo.email}
-        </a>
-      ),
-    },
-    {
-      term: "GitHub",
-      definition: (
-        <a href={personalInfo.github} target="_blank" rel="noopener noreferrer">
-          github.com/UttamKuma04
-        </a>
-      ),
-    },
-    {
-      term: "LinkedIn",
-      definition: (
-        <a href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer">
-          linkedin.com/in/uttam-kumar
-        </a>
-      ),
-    },
-    { term: "Based in", definition: personalInfo.location },
-  ];
+  const statusTone =
+    status === "error"
+      ? "text-red-500 dark:text-red-400"
+      : status === "sent"
+        ? "text-green-600 dark:text-green-400"
+        : "text-secondary-light dark:text-white/70";
 
-  // Status is reported as a dot plus a sentence, never colour alone.
-  const feedback: { status: Status | null; text: string } =
-    state === "sent"
-      ? { status: "ok", text: "Message sent. I usually reply within a day." }
-      : state === "error"
-        ? { status: "down", text: error }
-        : state === "sending"
-          ? { status: "warn", text: "Sending..." }
-          : { status: null, text: "Goes straight to my inbox." };
+  const statusText =
+    status === "sent"
+      ? "Message sent. I usually reply within a day."
+      : status === "error"
+        ? error
+        : status === "sending"
+          ? "Sending..."
+          : "Goes straight to my inbox.";
 
   return (
     <section id="contact" className="section">
-      <SectionLabel>08 / Contact</SectionLabel>
-      <h2 className="mt-4 text-24">Contact</h2>
+      <SectionHeader
+        title="Contact"
+        subtitle="Open to full-time SDE and backend engineering roles. I reply within a day."
+      />
 
-      <p className="prose mt-6 text-16">
-        Open to full-time SDE and backend engineering roles. I reply within a
-        day.
-      </p>
-
-      <DefinitionTable className="mt-12" rows={channels} />
-
-      <form onSubmit={handleSubmit} className="mt-16">
-        <h3 className="text-20">Send a message</h3>
-
-        <div className="mt-6 grid gap-6 sm:grid-cols-2">
-          <div>
-            <label htmlFor="name" className="field-label">
-              Name
-            </label>
-            <input
-              id="name"
-              name="name"
-              type="text"
-              value={form.name}
-              onChange={handleChange}
-              placeholder="Jane Cooper"
-              required
-              maxLength={120}
-              className="field"
-            />
+      <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-2">
+        <Reveal>
+          <div className="card-minimal divide-y-2 divide-ink/15 dark:divide-white/15">
+            {CHANNELS.map(({ icon: ChannelIcon, label, value, href }) => (
+              <div
+                key={label}
+                className="flex items-start gap-3 px-5 py-4 sm:items-center sm:px-6"
+              >
+                <ChannelIcon className="mt-0.5 h-4 w-4 shrink-0 text-ink/70 dark:text-white/70 sm:mt-0" />
+                {/* A fixed label column leaves ~104px for the value at
+                    320px, narrower than the email. Stack on phones. */}
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-ink/60 dark:text-white/60 sm:w-24 sm:shrink-0">
+                    {label}
+                  </span>
+                  <span className="min-w-0 break-all font-mono text-xs text-ink dark:text-white">
+                    {href ? (
+                      <a
+                        href={href}
+                        target={href.startsWith("http") ? "_blank" : undefined}
+                        rel="noopener noreferrer"
+                        className="group inline-flex items-center gap-1 hover:underline"
+                      >
+                        {value}
+                        <FiArrowUpRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
+                      </a>
+                    ) : (
+                      value
+                    )}
+                  </span>
+                </div>
+              </div>
+            ))}
           </div>
-          <div>
-            <label htmlFor="email" className="field-label">
-              Email
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              value={form.email}
-              onChange={handleChange}
-              placeholder="jane@company.com"
-              required
-              maxLength={254}
-              className="field"
-            />
-          </div>
-        </div>
 
-        <div className="mt-6">
-          <label htmlFor="subject" className="field-label">
-            Subject
-          </label>
-          <input
-            id="subject"
-            name="subject"
-            type="text"
-            value={form.subject}
-            onChange={handleChange}
-            placeholder="Backend role at Acme"
-            required
-            maxLength={160}
-            className="field"
-          />
-        </div>
-
-        <div className="mt-6">
-          <label htmlFor="message" className="field-label">
-            Message
-          </label>
-          <textarea
-            id="message"
-            name="message"
-            value={form.message}
-            onChange={handleChange}
-            rows={7}
-            placeholder="A little about the role or project..."
-            required
-            maxLength={5000}
-            className="field resize-y"
-          />
-        </div>
-
-        {/* Honeypot: positioned off-screen rather than display:none,
-            which some bots detect. Never announced, never tabbable. */}
-        <div
-          aria-hidden="true"
-          className="absolute left-[-9999px] h-px w-px overflow-hidden"
-        >
-          <label htmlFor="company">Company (leave blank)</label>
-          <input
-            id="company"
-            name="company"
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            value={company}
-            onChange={(e) => setCompany(e.target.value)}
-          />
-        </div>
-
-        <div className="mt-8 flex flex-wrap items-center gap-4 border-t pt-6">
-          <Button type="submit" variant="primary" disabled={state === "sending"}>
-            {state === "sending" ? "Sending..." : "Send message"}
-          </Button>
-
-          <p aria-live="polite" className="flex items-center gap-2 text-14 text-ink-secondary">
-            {feedback.status && (
-              <StatusDot status={feedback.status} label={`Status: ${state}`} />
-            )}
-            {feedback.text}
+          <p className="mt-6 font-mono text-xs leading-relaxed text-secondary-light dark:text-white/70">
+            Prefer to skip the form? Mail me directly at{" "}
+            <a
+              href={`mailto:${personalInfo.email}`}
+              className="text-primary underline underline-offset-4 dark:text-primary-light"
+            >
+              {personalInfo.email}
+            </a>
           </p>
-        </div>
-      </form>
+        </Reveal>
+
+        <Reveal delay={0.1}>
+          <form onSubmit={handleSubmit} className="card-flat relative p-6">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="name" className={labelClass}>
+                  Name
+                </label>
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  value={form.name}
+                  onChange={handleChange}
+                  placeholder="Jane Cooper"
+                  required
+                  maxLength={120}
+                  className={fieldClass}
+                />
+              </div>
+              <div>
+                <label htmlFor="email" className={labelClass}>
+                  Email
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  value={form.email}
+                  onChange={handleChange}
+                  placeholder="jane@company.com"
+                  required
+                  maxLength={254}
+                  className={fieldClass}
+                />
+              </div>
+            </div>
+
+            <div className="mt-4">
+              <label htmlFor="subject" className={labelClass}>
+                Subject
+              </label>
+              <input
+                id="subject"
+                name="subject"
+                type="text"
+                value={form.subject}
+                onChange={handleChange}
+                placeholder="Backend role at Acme"
+                required
+                maxLength={160}
+                className={fieldClass}
+              />
+            </div>
+
+            <div className="mt-4">
+              <label htmlFor="message" className={labelClass}>
+                Message
+              </label>
+              <textarea
+                id="message"
+                name="message"
+                value={form.message}
+                onChange={handleChange}
+                rows={6}
+                placeholder="A little about the role or project..."
+                required
+                maxLength={5000}
+                className={`${fieldClass} resize-y`}
+              />
+            </div>
+
+            {/* Honeypot: positioned off-screen rather than display:none,
+                which some bots detect. Never announced, never tabbable. */}
+            <div
+              aria-hidden="true"
+              className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden"
+            >
+              <label htmlFor="company">Company (leave blank)</label>
+              <input
+                id="company"
+                name="company"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+              />
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center gap-4 border-t-2 border-ink/20 pt-6 dark:border-white/20">
+              <Button
+                type="submit"
+                variant="solid"
+                disabled={status === "sending"}
+              >
+                <FiMail className="h-4 w-4" />
+                {status === "sending" ? "Sending..." : "Send Message"}
+              </Button>
+              <p aria-live="polite" className={`font-mono text-xs ${statusTone}`}>
+                {statusText}
+              </p>
+            </div>
+          </form>
+        </Reveal>
+      </div>
     </section>
   );
 }

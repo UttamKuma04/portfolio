@@ -1,5 +1,5 @@
 // ============================================================
-// useScrollToTop: returns visibility flag + scroll handler
+// useScrollToTop — returns visibility flag + scroll handler
 // ============================================================
 import { useState, useEffect } from "react";
 

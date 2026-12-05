@@ -3,649 +3,426 @@
 @tailwind utilities;
 
 /* ============================================================
-   Mechanics. Values live in styles/theme.css; this file is only
-   how those values are applied. Nothing here names a colour or
-   a size literal.
+   Mono-brutalist design system.
+   Signature traits: everything set in Courier New, 2px ink
+   borders, hard zero-blur offset shadows, and a tactile press
+   where the element sinks into its own shadow.
    ============================================================ */
+:root {
+  /* Bare HSL triplets so Tailwind can inject an alpha channel for
+     opacity modifiers (text-ink/70). A raw `var(--x)` colour cannot be
+     split, and Tailwind 3 silently emits nothing for those utilities. */
+  --page-hsl: 0 0% 100%;
+  --ink-hsl: 206 52% 21%;    /* borders + hard shadows */
+  --sky-hsl: 207 100% 79%;   /* card fill, button hover */
+
+  /* Resolved forms, for use directly in plain CSS below. */
+  --page: hsl(var(--page-hsl));
+  --ink: hsl(var(--ink-hsl));
+  --sky: hsl(var(--sky-hsl));
+  --primary: #1e3a8a;        /* links, accents */
+  --text: #374151;
+  --text-light: #4b5563;
+  --rule: rgba(55, 65, 81, 0.12);
+
+  --shadow-color: var(--ink);
+  --card-bg: var(--sky);
+  --btn-bg: #ffffff;
+  --tile-bg: #f3f4f6;
+  --btn-bg-hover: var(--sky);
+  --squiggle: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 14' preserveAspectRatio='none'><path d='M3 9c22-5 44 3 66-1s44-6 66-1 44 7 66 2' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round'/></svg>");
+}
+
+.dark {
+  --page-hsl: 221 39% 11%;
+  --ink-hsl: 0 0% 100%;
+  --sky-hsl: 217 19% 27%;
+
+  --page: hsl(var(--page-hsl));
+  --ink: hsl(var(--ink-hsl));
+  --sky: hsl(var(--sky-hsl));
+  --primary: #96cfff;
+  --text: #ffffff;
+  --text-light: rgba(255, 255, 255, 0.85);
+  --rule: rgba(255, 255, 255, 0.12);
+
+  --shadow-color: #ffffff;
+  --card-bg: #1f2937;
+  --btn-bg: #1f2937;
+  --tile-bg: #1f2937;
+  --btn-bg-hover: #374151;
+}
 
 @layer base {
+  /* The defining typographic choice: monospace for the whole page. */
+  * {
+    font-family: "Courier New", Courier, monospace;
+  }
+
   html {
-    /* Smooth scroll is the one concession to motion, because the
-       sidebar nav jumps between sections. Disabled under
-       prefers-reduced-motion at the bottom of this file. */
     scroll-behavior: smooth;
-    /* Anchored sections must clear the mobile sticky top bar. */
-    scroll-padding-top: calc(var(--topbar-h) + var(--sp-4));
-    background-color: var(--surface);
-    -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    overflow-x: clip;
   }
 
   body {
     margin: 0;
-    background-color: var(--surface);
+    background-color: var(--page);
     color: var(--text);
-    font-family: var(--font-sans);
-    font-size: var(--fs-16);
-    line-height: var(--lh-body);
+    line-height: inherit;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    /* Inter's defaults: contextual alternates on, and tabular
-       figures OFF here so prose keeps proportional numerals. The
-       .tnum utility turns them on where columns must align. */
-    font-feature-settings: "cv02", "cv03", "cv04", "calt";
   }
 
-  /* Headings: tight tracking, 600 maximum, never a display weight. */
-  h1,
-  h2,
-  h3,
-  h4 {
-    margin: 0;
-    color: var(--text-strong);
-    font-weight: var(--weight-semi);
-    letter-spacing: var(--tracking-tight);
-    line-height: var(--lh-tight);
-    text-wrap: balance;
-  }
-
-  p {
-    margin: 0;
-    text-wrap: pretty;
-  }
-
-  ul,
-  ol {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  a {
-    color: var(--accent);
-    text-decoration: none;
-    transition: color var(--t-hover) var(--ease);
-  }
-  a:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-    text-decoration-thickness: 1px;
-  }
-
-  /* Focus ring in the accent, 2px, offset so it never sits on the
-     glyphs. Visible on every interactive element. This is the
-     whole keyboard story and it is not negotiable. */
   :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-    border-radius: var(--r-2);
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
   }
 
   ::selection {
-    background: var(--accent-quiet);
-    color: var(--text-strong);
-  }
-
-  /* Mono everywhere it is allowed: code, paths, tech names,
-     metric values, small uppercase labels. */
-  /* Mono family only. No size here. Every mono run in the app sets
-     its own step from the scale (--fs-12 for tokens and labels,
-     --fs-13 for table cells and paths), and a relative 0.9em was the
-     one off-scale font-size in the whole build. */
-  code,
-  kbd,
-  samp,
-  pre {
-    font-family: var(--font-mono);
-  }
-
-  table {
-    border-collapse: collapse;
-    width: 100%;
-  }
-  caption {
-    text-align: left;
+    background: var(--sky);
+    color: var(--ink);
   }
 }
 
 @layer components {
-  /* ══════════════════════════════════════════════════════════
-     SKIP LINK: the first focusable thing in the DOM. Off-screen
-     until focused, then pinned top-left over everything.
-     ══════════════════════════════════════════════════════════ */
-  .skip-link {
-    position: fixed;
-    top: var(--sp-2);
-    left: var(--sp-2);
-    z-index: 100;
-    padding: var(--sp-2) var(--sp-4);
-    background-color: var(--surface);
-    border: 1px solid var(--accent);
-    border-radius: var(--r-4);
-    color: var(--accent);
-    font-size: var(--fs-14);
-    font-weight: var(--weight-medium);
-    /* Clipped rather than display:none, so it stays focusable. */
-    transform: translateY(calc(-100% - var(--sp-4)));
-  }
-  .skip-link:focus {
+  /* ── The card: ink border + hard shadow, sinks when pressed ── */
+  .card-minimal {
+    border: 2px solid var(--ink);
+    background: var(--card-bg);
+    border-radius: 1rem;
+    box-shadow: 0 4px 0 var(--shadow-color);
     transform: translateY(0);
-    text-decoration: none;
-  }
-
-  /* ══════════════════════════════════════════════════════════
-     LAYOUT: a sticky docs sidebar beside one content column.
-     Grid rather than a fixed sidebar + margin, so the content
-     column cannot end up underneath the nav at any width.
-     ══════════════════════════════════════════════════════════ */
-  .app-shell {
-    min-height: 100vh;
-  }
-  /* 64rem, NOT 60rem: this must match Tailwind's `lg`, which is what
-     SidebarNav uses to swap the rail for the top bar. With the grid
-     starting at 60rem the 960-1024px window had two columns while the
-     <aside> was still display:none. So the mobile top bar became grid
-     child 1 and got squashed into the 240px rail slot. Change these
-     together or not at all. */
-  @media (min-width: 64rem) {
-    .app-shell {
-      display: grid;
-      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
-      align-items: start;
-    }
-  }
-
-  .sidebar {
-    position: sticky;
-    top: 0;
-    /* Full height so the nav's own hairline runs the whole edge. */
-    height: 100vh;
-    border-right: 1px solid var(--hairline);
-    padding: var(--sp-8) var(--sp-6);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    height: var(--topbar-h);
-    background-color: var(--surface);
-    border-bottom: 1px solid var(--hairline);
-  }
-
-  /* The single content column. Generous side padding is part of
-     the aesthetic, docs breathe at the margins. */
-  .content {
-    max-width: var(--content-w);
-    padding: 0 var(--sp-4);
-  }
-  @media (min-width: 40rem) {
-    .content { padding: 0 var(--sp-8); }
-  }
-  @media (min-width: 64rem) {
-    .content { padding: 0 var(--sp-16); }
-  }
-
-  /* ══════════════════════════════════════════════════════════
-     VERTICAL RHYTHM. 80px between sections at mobile, 120px
-     from tablet up, with a hairline rule as the separator.
-     ══════════════════════════════════════════════════════════ */
-  .section {
-    padding-top: var(--sp-20);
-    padding-bottom: var(--sp-20);
-    border-top: 1px solid var(--hairline-strong);
-  }
-  @media (min-width: 48rem) {
-    .section {
-      padding-top: var(--sp-30);
-      padding-bottom: var(--sp-30);
-    }
-  }
-  /* The first section opens the document; it needs no rule above. */
-  .section:first-of-type {
-    border-top: 0;
-  }
-
-  /* ══════════════════════════════════════════════════════════
-     SECTION LABEL: 12px mono, uppercase, +0.08em, muted.
-     The recurring signal that this is documentation.
-     ══════════════════════════════════════════════════════════ */
-  .section-label {
-    display: block;
-    font-family: var(--font-mono);
-    font-size: var(--fs-12);
-    font-weight: var(--weight-medium);
-    letter-spacing: var(--tracking-label);
-    line-height: var(--lh-snug);
-    text-transform: uppercase;
-    color: var(--text-muted); /* 5.34:1 */
-  }
-
-  /* ══════════════════════════════════════════════════════════
-     MONO TOKEN: a tech name, path or identifier. A typographic
-     token, not a pill: 4px radius, hairline edge, inset surface.
-     ══════════════════════════════════════════════════════════ */
-  .mono-token {
-    display: inline-block;
-    padding: 0.0625rem var(--sp-2);
-    border: 1px solid var(--hairline);
-    border-radius: var(--r-4);
-    background-color: var(--surface-inset);
-    color: var(--text-secondary);
-    font-family: var(--font-mono);
-    font-size: var(--fs-12);
-    line-height: 1.5;
-    white-space: nowrap;
-  }
-
-  /* ══════════════════════════════════════════════════════════
-     METRIC TILE: mono value over a 12px uppercase label.
-     Rendered ONLY where a real supplied number exists. See
-     components/docs/MetricTile.tsx.
-     ══════════════════════════════════════════════════════════ */
-  .metric-strip {
-    display: grid;
-    /* Two columns at 375px, auto-fitting up to four above that. */
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1px;
-    background-color: var(--hairline);
-    border: 1px solid var(--hairline);
-    border-radius: var(--r-6);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
     overflow: hidden;
   }
-  @media (min-width: 40rem) {
-    .metric-strip {
-      grid-template-columns: repeat(var(--metric-cols, 4), minmax(0, 1fr));
-    }
+  .card-minimal:hover {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--shadow-color);
+  }
+  .card-minimal:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 var(--shadow-color);
   }
 
-  .metric-tile {
-    padding: var(--sp-4);
-    background-color: var(--surface);
+  /* A flat variant for surfaces that shouldn't read as pressable. */
+  .card-flat {
+    border: 2px solid var(--ink);
+    background: var(--card-bg);
+    border-radius: 1rem;
+    overflow: hidden;
   }
 
-  .metric-value {
-    display: block;
-    font-family: var(--font-mono);
-    font-size: var(--fs-20);
-    font-weight: var(--weight-medium);
-    line-height: var(--lh-tight);
-    letter-spacing: var(--tracking-tight);
-    /* Metric emphasis is one of the four permitted accent uses. */
-    color: var(--accent);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .metric-label {
-    display: block;
-    margin-top: var(--sp-2);
-    font-family: var(--font-mono);
-    font-size: var(--fs-12);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
-
-  /* ══════════════════════════════════════════════════════════
-     STATUS DOT. 6px, semantic colour, always paired with text
-     for anyone who cannot resolve the hue.
-     ══════════════════════════════════════════════════════════ */
-  .status-dot {
-    display: inline-block;
-    width: 0.375rem;
-    height: 0.375rem;
-    border-radius: 9999px;
-    flex: none;
-  }
-  .status-dot-ok { background-color: var(--status-ok); }
-  .status-dot-warn { background-color: var(--status-warn); }
-  .status-dot-down { background-color: var(--status-down); }
-
-  /* ══════════════════════════════════════════════════════════
-     DEFINITION TABLE, mono category label left, items right.
-     Below 40rem it reflows to stacked label/value pairs, which
-     is why the markup is a real <dl> rather than a grid of divs.
-     ══════════════════════════════════════════════════════════ */
-  .deflist {
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-
-  .deflist > div {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--sp-2);
-    padding: var(--sp-4) 0;
-    border-top: 1px solid var(--hairline);
-  }
-  .deflist > div:first-child {
-    border-top: 0;
-  }
-
-  @media (min-width: 40rem) {
-    .deflist > div {
-      grid-template-columns: 11rem minmax(0, 1fr);
-      gap: var(--sp-6);
-      align-items: baseline;
-    }
-  }
-
-  .deflist dt {
-    font-family: var(--font-mono);
-    font-size: var(--fs-12);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--text-muted);
-    line-height: var(--lh-snug);
-  }
-
-  .deflist dd {
-    margin: 0;
-    min-width: 0;
-  }
-
-  /* ══════════════════════════════════════════════════════════
-     DATA TABLE, dense, hairline-ruled, tabular numerals.
-     At narrow widths the rows become stacked label/value pairs
-     via the data-label attribute (see Experience.tsx).
-     ══════════════════════════════════════════════════════════ */
-  .data-table {
-    width: 100%;
-    font-size: var(--fs-14);
-  }
-
-  .data-table th {
-    padding: 0 0 var(--sp-3);
-    border-bottom: 1px solid var(--hairline);
-    font-family: var(--font-mono);
-    font-size: var(--fs-12);
-    font-weight: var(--weight-medium);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--text-muted);
-    text-align: left;
-    vertical-align: bottom;
-  }
-
-  .data-table td {
-    padding: var(--sp-4) 0;
-    border-top: 1px solid var(--hairline);
-    vertical-align: top;
-  }
-
-  .tnum {
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* ── TABLE REFLOW ──────────────────────────────────────────
-     Below 40rem a two-column table becomes stacked label/value
-     pairs. The header row is hidden and each cell grows its own
-     label from `data-label`, so the markup stays a single real
-     <table>. No duplicated mobile markup, and the semantics
-     survive for screen readers at every width.
-
-     `display: block` on table elements does drop the implicit
-     table roles in some engines, so the roles are reasserted
-     explicitly below. */
-  @media (max-width: 39.999rem) {
-    .table-stack {
-      display: block;
-    }
-    .table-stack thead {
-      /* Visually gone, but the column headers are still reachable
-         because each cell now carries its own data-label. */
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-    .table-stack tbody,
-    .table-stack tr,
-    .table-stack th,
-    .table-stack td {
-      display: block;
-      width: auto;
-    }
-    .table-stack tr {
-      padding: var(--sp-6) 0;
-      border-top: 1px solid var(--hairline);
-    }
-    .table-stack tr:first-child {
-      border-top: 0;
-      padding-top: 0;
-    }
-    .table-stack th,
-    .table-stack td {
-      padding: 0;
-      border: 0;
-    }
-    .table-stack td[data-label]::before {
-      content: attr(data-label);
-      display: block;
-      margin: var(--sp-4) 0 var(--sp-2);
-      font-family: var(--font-mono);
-      font-size: var(--fs-12);
-      letter-spacing: var(--tracking-label);
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-  }
-
-  /* ══════════════════════════════════════════════════════════
-     BLOCK. The card replacement. A hairline border, 6px max
-     radius, no elevation, no hover lift.
-     ══════════════════════════════════════════════════════════ */
-  .block {
-    border: 1px solid var(--hairline);
-    border-radius: var(--r-6);
-    padding: var(--sp-6);
-    background-color: var(--surface);
-  }
-
-  /* ══════════════════════════════════════════════════════════
-     PROSE, capped measure, body leading.
-     ══════════════════════════════════════════════════════════ */
-  .prose {
-    max-width: var(--measure);
-    line-height: var(--lh-body);
-    color: var(--text);
-  }
-  .prose-wide {
-    max-width: var(--measure-wide);
-  }
-
-  /* A documentation bullet: a hairline dash, not a glyph bullet. */
-  .doc-list > li {
-    position: relative;
-    padding-left: var(--sp-6);
-    font-size: var(--fs-14);
-    line-height: var(--lh-body);
-    color: var(--text-secondary);
-  }
-  .doc-list > li + li {
-    margin-top: var(--sp-2);
-  }
-  .doc-list > li::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    /* Centred on the first line's x-height, so the dash tracks the
-       type rather than the box. */
-    top: calc(var(--fs-14) * var(--lh-body) / 2);
-    width: var(--sp-3);
-    height: 1px;
-    background-color: var(--grey-5);
-  }
-
-  /* ══════════════════════════════════════════════════════════
-     NAV ITEM. The docs table of contents. Active state is the
-     accent plus a 2px accent edge; hover is a colour change in
-     120ms and nothing else.
-     ══════════════════════════════════════════════════════════ */
-  .nav-item {
-    display: block;
-    padding: var(--sp-2) var(--sp-3);
-    border-left: 2px solid transparent;
-    border-radius: 0 var(--r-4) var(--r-4) 0;
-    color: var(--text-secondary);
-    font-size: var(--fs-14);
-    line-height: var(--lh-snug);
-    cursor: pointer;
-    transition: color var(--t-hover) var(--ease),
-      background-color var(--t-hover) var(--ease);
-  }
-  .nav-item:hover {
-    color: var(--text-strong);
-    background-color: var(--surface-raised);
-    text-decoration: none;
-  }
-  .nav-item-active {
-    border-left-color: var(--accent);
-    background-color: var(--accent-quiet);
-    color: var(--accent);
-    font-weight: var(--weight-medium);
-  }
-  .nav-item-active:hover {
-    color: var(--accent);
-    background-color: var(--accent-quiet);
-  }
-
-  /* ══════════════════════════════════════════════════════════
-     BUTTON, hairline edge, no fill, no shadow. One filled
-     variant for the single primary action per view.
-     ══════════════════════════════════════════════════════════ */
-  .btn {
+  /* ── The button: same press mechanic as the card ──
+     The reference drives this with `top`, but `top` is a layout
+     property: on a positioned element that also sets `bottom`
+     (a fixed back-to-top button, say) `top: 0` stretches the
+     element across the viewport instead of nudging it. `transform`
+     is visually identical here and safe at any position. */
+  .btn-outline,
+  .btn-float {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--sp-2);
-    padding: var(--sp-2) var(--sp-4);
-    border: 1px solid var(--hairline-strong);
-    border-radius: var(--r-4);
-    background-color: var(--surface);
-    color: var(--text-strong);
-    font-family: var(--font-sans);
-    font-size: var(--fs-14);
-    font-weight: var(--weight-medium);
-    line-height: var(--lh-snug);
+    gap: 0.5rem;
+    border: 2px solid var(--ink);
+    background: var(--btn-bg);
+    color: var(--text);
+    border-radius: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    box-shadow: 0 4px 0 var(--shadow-color);
+    transform: translateY(0);
+    transition: background 0.15s ease, transform 0.15s ease,
+      box-shadow 0.15s ease, color 0.15s ease;
     cursor: pointer;
-    transition: background-color var(--t-hover) var(--ease),
-      border-color var(--t-hover) var(--ease),
-      color var(--t-hover) var(--ease);
   }
-  .btn:hover {
-    background-color: var(--surface-raised);
-    border-color: var(--grey-5);
-    text-decoration: none;
+  .btn-outline:hover,
+  .btn-float:hover {
+    background: var(--btn-bg-hover);
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--shadow-color);
   }
-
-  .btn-primary {
-    background-color: var(--accent);
-    border-color: var(--accent);
-    /* Light surface colour on the accent fill: 7.0:1 light,
-       7.65:1 dark. Verified in scripts/contrast-check.mjs. */
-    color: var(--grey-0);
-  }
-  .dark .btn-primary {
-    color: var(--grey-10);
-  }
-  .btn-primary:hover {
-    background-color: var(--accent-strong);
-    border-color: var(--accent-strong);
-  }
-  .dark .btn-primary:hover {
-    color: var(--grey-10);
+  .btn-outline:active,
+  .btn-float:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 var(--shadow-color);
   }
 
-  .btn[aria-pressed="true"] {
-    border-color: var(--accent);
-    color: var(--accent);
-    background-color: var(--accent-quiet);
-  }
-
-  .btn:disabled {
-    color: var(--text-muted);
-    background-color: var(--surface-raised);
-    border-color: var(--hairline);
+  .btn-outline:disabled,
+  .btn-float:disabled {
+    opacity: 0.55;
     cursor: not-allowed;
+    transform: translateY(0);
+    box-shadow: 0 4px 0 var(--shadow-color);
   }
 
-  /* ══════════════════════════════════════════════════════════
-     FIELD, inset surface, hairline edge, accent on focus.
-     ══════════════════════════════════════════════════════════ */
-  .field {
+  /* Square variant for icon-only floating controls. */
+  .btn-float {
+    padding: 0.75rem;
+  }
+
+  .btn-outline.btn-sm {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  /* Filled variant for the single primary action per view. */
+  .btn-solid {
+    background: var(--sky);
+    color: var(--ink);
+  }
+  .dark .btn-solid {
+    background: #374151;
+    color: #ffffff;
+  }
+
+  /* 100vh on iOS Safari measures the viewport BEHIND the dynamic
+     toolbar, so a 100vh hero pushes its own content below the fold.
+     svh is the small-viewport height; the plain vh line stays as a
+     fallback for browsers without svh support. */
+  .hero-shell {
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+
+  /* ── Rotating hero headline ──
+     Courier New advances a fixed 0.6em per character, so the width of
+     the longest role is fully predictable. This clamp is tuned so that
+     18 characters ("Software Developer") always fit on one line from
+     320px up, capping at 6rem — which is why the headline can swap
+     words without ever reflowing. Keep them in sync if roles get longer. */
+  .hero-role {
+    /* Sized so the longest role still fits on one line at 320px even
+       when the platform monospace is wider than Courier New's 0.600em
+       advance (Android has no Courier New and substitutes). The old
+       7.2vw/1.5rem left 13px of headroom and clipped on narrow phones,
+       because `nowrap` means overflow instead of reflow. */
+    font-size: clamp(1.25rem, 6.6vw, 6rem);
+    line-height: 1.08;
+    white-space: nowrap;
+  }
+
+  /* Terminal block caret. */
+  .hero-caret {
+    display: inline-block;
+    width: 0.52em;
+    height: 0.78em;
+    margin-left: 0.06em;
+    vertical-align: -0.04em;
+    background: currentColor;
+    animation: caret-blink 1.05s steps(1) infinite;
+  }
+  @keyframes caret-blink {
+    0%, 49.9% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+
+  /* ── Tech logo tiles ──
+     Brand colour is passed per icon as --tc / --tc-dark, because a
+     single inline `color` cannot change between light and dark.
+     Concept icons set neither and fall back to currentColor. */
+  .tech-glyph {
+    color: var(--tc, currentColor);
+  }
+  .dark .tech-glyph {
+    color: var(--tc-dark, var(--tc, currentColor));
+  }
+
+  .tech-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 1rem;
+    border: 2px solid hsl(var(--ink-hsl) / 0.22);
+    background: var(--tile-bg);
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .tech-tile:hover {
+    transform: translateY(-2px);
+    border-color: hsl(var(--ink-hsl) / 0.55);
+  }
+
+  /* ============================================================
+     SKETCH LAYER — outlines are drawn by rough.js (see SketchCard),
+     not by border-radius. rough emits the geometry; these classes
+     supply the colour so the frame follows the theme.
+     ============================================================ */
+  .sketch-card {
+    position: relative;
+  }
+
+  .sketch-card__frame {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    padding: var(--sp-2) var(--sp-3);
-    border: 1px solid var(--hairline-strong);
-    border-radius: var(--r-4);
-    background-color: var(--surface);
-    color: var(--text-strong);
-    font-family: var(--font-sans);
-    font-size: var(--fs-14);
-    line-height: var(--lh-body);
-    transition: border-color var(--t-hover) var(--ease);
-  }
-  .field::placeholder {
-    color: var(--text-muted);
-  }
-  .field:focus {
-    outline: 2px solid var(--accent);
-    outline-offset: -1px;
-    border-color: var(--accent);
+    height: 100%;
+    /* roughness throws strokes a few px past the box */
+    overflow: visible;
+    pointer-events: none;
+    z-index: 0;
   }
 
-  /* The field's own label: 12px mono uppercase, like every other
-     label on the site. */
-  .field-label {
-    display: block;
-    margin-bottom: var(--sp-2);
-    font-family: var(--font-mono);
-    font-size: var(--fs-12);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--text-muted);
+
+  .sketch-card:hover .sketch-stroke {
+    stroke-width: 3.2;
+  }
+
+  /* Content must clear the frame. */
+  .sketch-card > *:not(.sketch-card__frame) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Lift instead of the hard-shadow press: a box-shadow would trace a
+     rectangle the hand-drawn edge no longer follows. */
+  .sketch-card {
+    transition: transform 0.18s ease;
+  }
+  .sketch-card:hover {
+    transform: translateY(-3px);
+  }
+
+  /* Hand-drawn squiggle under section headings. A mask, not a filled
+     SVG, so the stroke picks up the theme colour. */
+  .sketch-underline {
+    position: relative;
+    display: inline-block;
+  }
+
+  .sketch-underline::after {
+    content: "";
+    position: absolute;
+    left: -2%;
+    right: -2%;
+    bottom: -0.42em;
+    height: 0.3em;
+    background-color: var(--primary);
+    -webkit-mask-image: var(--squiggle);
+    mask-image: var(--squiggle);
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+
+  .sketch-badge {
+    border-radius: 62% 38% 55% 45% / 45% 58% 42% 55%;
+  }
+
+  /* ── Rhythm ── */
+  .section {
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+  @media (min-width: 640px) {
+    .section { padding-left: 2rem; padding-right: 2rem; }
+  }
+  @media (min-width: 1024px) {
+    .section { padding-top: 4rem; padding-bottom: 4rem; padding-left: 4rem; padding-right: 4rem; }
+  }
+  @media (min-width: 1280px) {
+    .section { padding-left: 6rem; padding-right: 6rem; }
+  }
+
+  /* ── Tech marquee: duplicate the track and translate -50% ── */
+  .marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee-scroll 42s linear infinite;
+  }
+  .marquee:hover {
+    animation-play-state: paused;
+  }
+  @keyframes marquee-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* Fade the marquee out at both edges. */
+  .marquee-mask {
+    mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  }
+
+  /* Hero backdrop: faint ink grid, matching the 2px border language. */
+  .hero-grid {
+    background-image:
+      linear-gradient(to right, var(--rule) 2px, transparent 2px),
+      linear-gradient(to bottom, var(--rule) 2px, transparent 2px);
+    background-size: 72px 72px;
+    mask-image: radial-gradient(ellipse 70% 55% at 50% 45%, #000 10%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 45%, #000 10%, transparent 70%);
   }
 }
 
-/* ============================================================
-   REDUCED MOTION. There is almost nothing to turn off, which is
-   the point. This disables the smooth scroll and the 120ms hover
-   transitions, and nothing else changes because nothing else
-   moves.
-   ============================================================ */
+/* ── Paint layer ─────────────────────────────────────────────
+   Wash colour and geometry are generated per card in SketchCard,
+   not declared here: two fixed tints repeated across every card read
+   as a pattern rather than as paint. */
+
+/* Paper grain over the whole page. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/></filter><rect width='180' height='180' filter='url%28%23n%29'/></svg>");
+  background-repeat: repeat;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+}
+.dark body::after,
+body:is(.dark *)::after {
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
+  body::after { opacity: 0.03; }
+}
+
+/* SVG paint for the rough.js frames. Deliberately OUTSIDE
+   @layer components: these class names are applied from a lookup in
+   SketchCard, and anything Tailwind's scanner cannot prove is used
+   gets dropped from the component layer. */
+.sketch-fill {
+  fill: var(--card-bg);
+  stroke: none;
+}
+.sketch-stroke {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke-width 0.15s ease;
+}
+.sketch-hachure {
+  fill: none;
+  stroke: hsl(var(--ink-hsl) / 0.16);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+
+::-webkit-scrollbar { width: 12px; }
+::-webkit-scrollbar-track { background: var(--page); }
+::-webkit-scrollbar-thumb {
+  background: var(--ink);
+  border: 3px solid var(--page);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .marquee { animation: none; }
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
-}
-
-/* Scrollbars: hairline-thin, neutral, no accent. */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--grey-4) transparent;
-}
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background-color: var(--grey-4);
-  border: 3px solid var(--surface);
-  border-radius: 9999px;
 }

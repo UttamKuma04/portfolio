@@ -1,21 +1,13 @@
 // ============================================================
-// App.tsx: the document shell.
-//
-// Two columns on desktop (sticky docs rail + one content
-// column), a sticky top bar on mobile. The content is a single
-// column at every width. No sidebars-within-sidebars, no
-// two-up grids of cards.
-//
-// Heading hierarchy, which the sections depend on:
-//   h1  the page title, once, in Overview
-//   h2  one per section
-//   h3  entries within a section (a role, a project)
-// Nothing skips a level.
+// App.tsx — root shell.
+// The old 2s artificial loading screen was removed: it delayed
+// first paint on a static page for no benefit.
 // ============================================================
 import { ThemeProvider } from "./context/ThemeContext";
 
-import { SidebarNav } from "./components/docs";
+import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
+
 import ScrollProgress from "./components/ui/ScrollProgress";
 import BackToTop from "./components/ui/BackToTop";
 
@@ -32,33 +24,25 @@ import Contact from "./components/sections/Contact";
 export default function App() {
   return (
     <ThemeProvider>
-      {/* First focusable element in the DOM. */}
-      <a href="#main" className="skip-link">
-        Skip to content
-      </a>
+      <div className="min-h-screen bg-page text-secondary dark:text-white">
+        <ScrollProgress />
+        <Navbar />
 
-      <ScrollProgress />
+        <main>
+          <Hero />
+          <About />
+          <Skills />
+          <Experience />
+          <Projects />
+          <Certifications />
+          <Achievements />
+          <Resume />
+          <Contact />
+        </main>
 
-      <div className="app-shell">
-        <SidebarNav />
-
-        <div className="min-w-0">
-          <main id="main" className="content">
-            <Hero />
-            <About />
-            <Skills />
-            <Experience />
-            <Projects />
-            <Certifications />
-            <Achievements />
-            <Resume />
-            <Contact />
-          </main>
-          <Footer />
-        </div>
+        <Footer />
+        <BackToTop />
       </div>
-
-      <BackToTop />
     </ThemeProvider>
   );
 }
