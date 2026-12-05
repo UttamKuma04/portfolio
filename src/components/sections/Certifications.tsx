@@ -19,7 +19,7 @@ export default function Certifications() {
           <Reveal key={cert.title} delay={i * 0.06} className="h-full">
             <div className="card-minimal flex h-full flex-col p-5">
               <div className="flex items-center justify-between gap-2">
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg border-2 border-ink bg-page text-ink dark:text-white">
+                <span className="flex h-10 w-10 items-center justify-center sketch-badge border-2 border-ink bg-page text-ink dark:text-white">
                   <Icon iconKey={cert.iconKey} className="h-4 w-4" />
                 </span>
                 <span className="font-mono text-xs text-ink/65 dark:text-white/65">

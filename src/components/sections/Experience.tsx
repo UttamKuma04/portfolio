@@ -52,7 +52,7 @@ export default function Experience() {
                   >
                     <div className="card-minimal p-6">
                       <div className="flex items-start gap-3">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-page text-ink dark:text-white">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center sketch-badge border-2 border-ink bg-page text-ink dark:text-white">
                           <Icon iconKey={exp.iconKey} className="h-4 w-4" />
                         </span>
                         <div className="min-w-0 flex-1">
