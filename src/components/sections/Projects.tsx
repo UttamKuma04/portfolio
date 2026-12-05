@@ -56,7 +56,7 @@ export default function Projects() {
             delay={index * 0.08}
             className="h-full"
           >
-            <SketchCard seed={project.title} className="flex h-full flex-col p-6" hachure>
+            <SketchCard seed={project.title} className="flex h-full flex-col p-6">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center sketch-badge border-2 border-ink bg-page text-ink dark:text-white">

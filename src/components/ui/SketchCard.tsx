@@ -22,8 +22,10 @@ import {
 } from "react";
 import rough from "roughjs";
 
-// Roughness pushes strokes up to ~6px beyond the nominal rectangle,
-// so the shape is inset and the SVG is allowed to overflow.
+// At roughness 1.8 strokes land up to ~10px outside the drawn
+// rectangle, i.e. ~2px past the element box. That is deliberate: a
+// drawn line strays outside its box. The SVG is overflow:visible and
+// the tightest grid gap is 16px, so neighbours never collide.
 const PAD = 8;
 
 /** FNV-1a — a stable seed from the card's title. */
@@ -67,7 +69,7 @@ export default function SketchCard({
   seed,
   className = "",
   as: Tag = "div",
-  roughness = 1.45,
+  roughness = 1.8,
   hachure = false,
 }: SketchCardProps) {
   const [el, setEl] = useState<HTMLElement | null>(null);
@@ -100,8 +102,8 @@ export default function SketchCard({
     const shape = gen.rectangle(PAD, PAD, w, h, {
       seed: numericSeed,
       roughness,
-      bowing: 1.3,
-      strokeWidth: 2,
+      bowing: 1.7,
+      strokeWidth: 2.4,
       stroke: "#000",
       fill: "#fff",
       fillStyle: "solid",
