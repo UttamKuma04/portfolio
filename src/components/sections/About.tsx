@@ -1,136 +1,141 @@
 // ============================================================
-// About — summary and education in pressable cards.
+// About — two hand-cut shapes and a details list.
+//
+// The summary shape gets the widest measure on the page, capped at
+// 68ch, because it is the only long-form reading on the site. The
+// details list is set as printed rows separated by halftone rules
+// rather than by hairline borders.
 // ============================================================
-import { FiMail, FiMapPin, FiPhone, FiGithub, FiTarget } from "react-icons/fi";
-import { HiOutlineAcademicCap } from "react-icons/hi2";
+import { FiMail, FiMapPin, FiPhone, FiGithub } from "react-icons/fi";
 import { personalInfo, education } from "../../data/resumeData";
 import SectionHeader from "../ui/SectionHeader";
-import Reveal from "../ui/Reveal";
 import Badge from "../ui/Badge";
+import { Halftone, InkReveal, InkShape, SpotIllustration } from "../ink";
 
 const DETAILS = [
-  {
-    icon: FiMapPin,
-    label: "location",
-    value: personalInfo.location,
-    href: undefined,
-  },
-  {
-    icon: FiMail,
-    label: "email",
-    value: personalInfo.email,
-    href: `mailto:${personalInfo.email}`,
-  },
+  { icon: FiMapPin, label: "location", value: personalInfo.location, href: undefined },
+  { icon: FiMail, label: "email", value: personalInfo.email, href: `mailto:${personalInfo.email}` },
   {
     icon: FiPhone,
     label: "phone",
     value: personalInfo.phone,
     href: `tel:${personalInfo.phone.replace(/\s/g, "")}`,
   },
-  {
-    icon: FiGithub,
-    label: "github",
-    value: "github.com/UttamKuma04",
-    href: personalInfo.github,
-  },
+  { icon: FiGithub, label: "github", value: "github.com/UttamKuma04", href: personalInfo.github },
 ];
 
 const EDU_TAGS = ["Computer Science", "IoT", "B.Tech"];
 
 export default function About() {
   return (
-    <section id="about" className="section">
-      <SectionHeader
-        title="About"
-        subtitle="Backend systems, built to hold up in production."
+    <section id="about" className="section plate-group">
+      {/* A yellow screen running off the left edge, crossing under
+          the summary shape so the two inks overprint along the seam. */}
+      <Halftone
+        ink={3}
+        pitch="coarse"
+        className="left-[-8%] top-[18%] h-72 w-[55%] rounded-blob"
       />
 
-      <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-2">
-        <Reveal className="space-y-6">
-          <div className="card-minimal p-6">
-            <h3 className="mb-4 flex items-center gap-2 font-mono text-lg text-ink dark:text-white">
-              <FiTarget className="h-4 w-4" />
-              Summary
-            </h3>
-            <p className="font-mono text-sm leading-relaxed text-ink/85 dark:text-white/85">
-              {personalInfo.summary}
-            </p>
-          </div>
+      <div className="above-plate">
+        <SectionHeader
+          kicker="chapter one"
+          title="About"
+          subtitle="Backend systems, built to hold up in production."
+          spot="stack"
+        />
 
-          <div className="card-minimal p-6">
-            <h3 className="mb-4 font-mono text-lg text-ink dark:text-white">
-              What I am looking for
-            </h3>
-            <p className="font-mono text-sm leading-relaxed text-ink/85 dark:text-white/85">
-              SDE and backend engineering roles where deep Python expertise
-              meets system design &mdash; high-throughput API systems,
-              AI-integrated pipelines and production-grade infrastructure with
-              measurable impact.
-            </p>
-          </div>
-        </Reveal>
+        <div className="grid gap-7 lg:grid-cols-2">
+          <div className="space-y-7">
+            <InkReveal layer={0}>
+              <InkShape seed="summary" ink={3} edgeInk={2} interactive className="p-7">
+                <h3 className="mb-4 flex items-center gap-3 text-2xl">
+                  <SpotIllustration name="server" className="h-9 w-9" />
+                  Summary
+                </h3>
+                <p className="copy">{personalInfo.summary}</p>
+              </InkShape>
+            </InkReveal>
 
-        <Reveal delay={0.1} className="space-y-6">
-          {education.map((edu) => (
-            <div key={edu.institution} className="card-minimal p-6">
-              <h3 className="mb-4 flex items-center gap-2 font-mono text-lg text-ink dark:text-white">
-                <HiOutlineAcademicCap className="h-5 w-5" />
-                Education
-              </h3>
-              <div className="flex items-start justify-between gap-3">
-                <p className="font-mono text-base leading-snug text-ink dark:text-white">
-                  {edu.institution}
+            <InkReveal layer={1}>
+              <InkShape seed="looking-for" ink={1} edgeInk={2} interactive className="p-7">
+                <h3 className="mb-4 text-2xl">What I am looking for</h3>
+                <p className="copy">
+                  SDE and backend engineering roles where deep Python expertise
+                  meets system design &mdash; high-throughput API systems,
+                  AI-integrated pipelines and production-grade infrastructure
+                  with measurable impact.
                 </p>
-                <span className="shrink-0 font-mono text-xs text-ink/70 dark:text-white/70">
-                  {edu.period}
-                </span>
-              </div>
-              <p className="mt-3 font-mono text-sm text-ink/85 dark:text-white/85">
-                {edu.degree}
-              </p>
-              <p className="mt-1 font-mono text-xs text-ink/65 dark:text-white/65">
-                {edu.location}
-              </p>
-              <div className="mt-5 flex flex-wrap gap-1.5 border-t-2 border-ink/20 pt-5 dark:border-white/20">
-                {EDU_TAGS.map((tag) => (
-                  <Badge key={tag} label={tag} size="sm" />
-                ))}
-              </div>
-            </div>
-          ))}
-
-          <div className="card-minimal divide-y-2 divide-ink/15 dark:divide-white/15">
-            {DETAILS.map(({ icon: DetailIcon, label, value, href }) => (
-              <div
-                key={label}
-                className="flex items-start gap-3 px-5 py-3.5 sm:items-center sm:px-6"
-              >
-                <DetailIcon className="mt-0.5 h-4 w-4 shrink-0 text-ink/70 dark:text-white/70 sm:mt-0" />
-                {/* A fixed label column leaves ~104px for the value at 320px,
-                    which is narrower than the email. Stack on phones. */}
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
-                <span className="font-mono text-[11px] uppercase tracking-wider text-ink/60 dark:text-white/60 sm:w-20 sm:shrink-0">
-                  {label}
-                </span>
-                <span className="min-w-0 break-all font-mono text-xs text-ink dark:text-white">
-                  {href ? (
-                    <a
-                      href={href}
-                      target={href.startsWith("http") ? "_blank" : undefined}
-                      rel="noopener noreferrer"
-                      className="hover:underline"
-                    >
-                      {value}
-                    </a>
-                  ) : (
-                    value
-                  )}
-                </span>
-                </div>
-              </div>
-            ))}
+              </InkShape>
+            </InkReveal>
           </div>
-        </Reveal>
+
+          <div className="space-y-7">
+            {education.map((edu, i) => (
+              <InkReveal key={edu.institution} layer={1}>
+                <InkShape seed={edu.institution} ink={2} edgeInk={1} interactive className="p-7">
+                  <h3 className="mb-5 flex items-center gap-3 text-2xl">
+                    <SpotIllustration name="page" className="h-9 w-9" />
+                    Education
+                  </h3>
+                  <div className="flex items-start justify-between gap-4">
+                    <p className="font-display text-xl font-semibold leading-snug text-strong">
+                      {edu.institution}
+                    </p>
+                    <span className="label-cap shrink-0 pt-1">{edu.period}</span>
+                  </div>
+                  <p className="mt-3 text-body">{edu.degree}</p>
+                  <p className="mt-1 text-sm text-soft">{edu.location}</p>
+
+                  <div className="rule-dots mt-6" aria-hidden="true" />
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {EDU_TAGS.map((tag) => (
+                      <Badge key={`${i}-${tag}`} label={tag} size="sm" />
+                    ))}
+                  </div>
+                </InkShape>
+              </InkReveal>
+            ))}
+
+            <InkReveal layer={2}>
+              <InkShape seed="details" ink={3} pitch="fine" edgeInk={2} className="px-6 py-3">
+                <ul>
+                  {DETAILS.map(({ icon: DetailIcon, label, value, href }, i) => (
+                    <li key={label}>
+                      {i > 0 && <div className="rule-dots my-1" aria-hidden="true" />}
+                      <div className="flex items-start gap-3 py-3 sm:items-center">
+                        <DetailIcon
+                          className="mt-1 h-4 w-4 shrink-0 text-ink2 sm:mt-0"
+                          aria-hidden="true"
+                        />
+                        {/* A fixed label column leaves ~104px for the
+                            value at 320px, narrower than the email.
+                            Stack on phones. */}
+                        <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-4">
+                          <span className="label-cap sm:w-20 sm:shrink-0">{label}</span>
+                          <span className="min-w-0 break-all text-sm text-strong">
+                            {href ? (
+                              <a
+                                href={href}
+                                target={href.startsWith("http") ? "_blank" : undefined}
+                                rel="noopener noreferrer"
+                                className="text-accent underline decoration-2 underline-offset-4"
+                              >
+                                {value}
+                              </a>
+                            ) : (
+                              value
+                            )}
+                          </span>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </InkShape>
+            </InkReveal>
+          </div>
+        </div>
       </div>
     </section>
   );

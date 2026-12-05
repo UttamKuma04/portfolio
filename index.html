@@ -29,8 +29,9 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Display: Baloo 2 (storybook, warm rounded). Body: Nunito. -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Architects+Daughter&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap"
       rel="stylesheet"
     />
 
@@ -44,6 +45,9 @@
             (saved !== "light" &&
               window.matchMedia("(prefers-color-scheme: dark)").matches);
           if (dark) document.documentElement.classList.add("dark");
+          document.documentElement.style.backgroundColor = dark
+            ? "#15130f"
+            : "#f4eee1";
         } catch (e) {}
       })();
     </script>

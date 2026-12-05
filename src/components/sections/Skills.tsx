@@ -1,13 +1,22 @@
 // ============================================================
-// Skills — two scrolling rows of logo tiles, then the same stack
-// grouped into cards. Each marquee track is rendered twice and
-// translated -50% for a seamless loop; it pauses on hover.
+// Skills — two drifting rows of stamped chips, then the same
+// stack grouped into hand-cut shapes.
+//
+// The marquee mechanic is unchanged (each track rendered twice and
+// translated -50% for a seamless loop, paused on hover); what
+// changed is that the tiles are now hand-stamped ink chips rather
+// than bordered squares.
+//
+// Each group's shape is assigned an ink by position, so the grid
+// cycles pink / blue / yellow across the three drums instead of
+// repeating one colour.
 // ============================================================
 import { skills } from "../../data/resumeData";
 import SectionHeader from "../ui/SectionHeader";
-import Reveal from "../ui/Reveal";
-import SketchCard from "../ui/SketchCard";
+import { Halftone, InkReveal, InkShape } from "../ink";
 import { TechIcon } from "../ui/TechIcon";
+import { hashSeed, tilt } from "../../lib/press";
+import { CHIP_CLASS } from "../../lib/inkClass";
 
 const GROUPS: { title: string; items: string[] }[] = [
   { title: "Languages", items: skills.languages },
@@ -24,34 +33,35 @@ const ALL = GROUPS.flatMap((g) => g.items);
 const HALF = Math.ceil(ALL.length / 2);
 const ROWS = [ALL.slice(0, HALF), ALL.slice(HALF)];
 
-function TechTile({ name }: { name: string }) {
+/** A hand-stamped tech chip: flat ink, tilted, misregistered plate. */
+function StampedTech({ name }: { name: string }) {
+  const ink = ((hashSeed(name) % 3) + 1) as 1 | 2 | 3;
   return (
-    <div className="flex w-[108px] shrink-0 flex-col items-center gap-2.5">
-      <div className="tech-tile h-[72px] w-[72px]">
-        <TechIcon name={name} className="h-8 w-8" />
-      </div>
-      {/* w-full is load-bearing: without it the span sizes to max-content
-          and long names like "Django REST Framework" spill past the 108px
-          tile onto their neighbours. Fixed height keeps tiles aligned. */}
-      <span className="h-8 w-full overflow-hidden break-words text-center font-mono text-[11px] leading-tight text-secondary-light dark:text-white/75">
+    <span
+      className={`chip ${CHIP_CLASS[ink]} shrink-0 px-3 py-2`}
+      style={{ ["--chip-tilt" as string]: `${tilt(name, 1.5)}deg` }}
+    >
+      <span aria-hidden="true" className="chip__fill" />
+      <span className="chip__label text-sm font-bold">
+        <TechIcon name={name} className="h-4 w-4" />
         {name}
       </span>
-    </div>
+    </span>
   );
 }
 
 function MarqueeRow({ items, reverse }: { items: string[]; reverse?: boolean }) {
   return (
-    <div className="marquee-mask overflow-hidden py-2">
+    <div className="marquee-mask overflow-hidden py-2.5">
       <div
-        className="marquee gap-4"
+        className="marquee gap-3"
         style={reverse ? { animationDirection: "reverse" } : undefined}
       >
         {/* Track rendered twice for a seamless -50% loop */}
         {[0, 1].map((copy) => (
-          <div key={copy} className="flex shrink-0 gap-4 pr-4">
+          <div key={copy} className="flex shrink-0 gap-3 pr-3">
             {items.map((item) => (
-              <TechTile key={`${copy}-${item}`} name={item} />
+              <StampedTech key={`${copy}-${item}`} name={item} />
             ))}
           </div>
         ))}
@@ -62,48 +72,67 @@ function MarqueeRow({ items, reverse }: { items: string[]; reverse?: boolean }) 
 
 export default function Skills() {
   return (
-    <section id="skills" className="section">
-      <SectionHeader
-        title="Tech Stack"
-        subtitle="Everything here has shipped in a project or at work."
+    <section id="skills" className="section plate-group">
+      <Halftone
+        ink={1}
+        pitch="coarse"
+        className="right-[-10%] top-[8%] h-80 w-[52%] rounded-blob"
       />
 
-      {/* Decorative: the grouped cards below are the real, readable
-          list, so the marquee is hidden from assistive tech rather
-          than announcing all 61 skills a second time. */}
-      <Reveal className="mb-14 space-y-2">
-        <div aria-hidden="true">
-          <MarqueeRow items={ROWS[0]} />
-          <MarqueeRow items={ROWS[1]} reverse />
-        </div>
-      </Reveal>
+      <div className="above-plate">
+        <SectionHeader
+          kicker="chapter two"
+          title="Tech Stack"
+          subtitle="Everything here has shipped in a project or at work."
+          spot="pipeline"
+        />
 
-      <div className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {GROUPS.map((group, i) => (
-          <Reveal key={group.title} delay={i * 0.05} className="h-full">
-            <SketchCard seed={group.title} className="h-full p-5">
-              <div className="mb-4 flex items-baseline justify-between gap-2 border-b-2 border-ink/20 pb-3 dark:border-white/20">
-                <h3 className="font-mono text-sm text-ink dark:text-white">
-                  {group.title}
-                </h3>
-                <span className="font-mono text-[10px] text-ink/60 dark:text-white/60">
-                  {String(group.items.length).padStart(2, "0")}
-                </span>
-              </div>
-              <ul className="space-y-2">
-                {group.items.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-center gap-2.5 font-mono text-xs text-ink/85 dark:text-white/85"
+        {/* Decorative: the grouped shapes below are the real,
+            readable list, so the marquee is hidden from assistive
+            tech rather than announcing all 61 skills a second time. */}
+        <InkReveal layer={0} className="mb-16">
+          <div aria-hidden="true">
+            <MarqueeRow items={ROWS[0]} />
+            <MarqueeRow items={ROWS[1]} reverse />
+          </div>
+        </InkReveal>
+
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {GROUPS.map((group, i) => (
+            <InkReveal key={group.title} layer={i % 3} className="h-full">
+              <InkShape
+                seed={group.title}
+                ink={((i % 3) + 1) as 1 | 2 | 3}
+                edgeInk={(((i + 2) % 3) + 1) as 1 | 2 | 3}
+                pitch="fine"
+                interactive
+                className="h-full p-6"
+              >
+                <div className="flex items-baseline justify-between gap-2">
+                  <h3 className="text-xl">{group.title}</h3>
+                  {/* The count set as a painted numeral, small. */}
+                  <span
+                    className="font-display text-2xl font-extrabold leading-none text-op13"
+                    aria-hidden="true"
                   >
-                    <TechIcon name={item} className="h-4 w-4" />
-                    <span className="min-w-0 truncate">{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </SketchCard>
-          </Reveal>
-        ))}
+                    {String(group.items.length).padStart(2, "0")}
+                  </span>
+                </div>
+
+                <div className="rule-dots mt-4" aria-hidden="true" />
+
+                <ul className="mt-5 space-y-2.5">
+                  {group.items.map((item) => (
+                    <li key={item} className="flex items-center gap-2.5 text-sm text-body">
+                      <TechIcon name={item} className="h-4 w-4" />
+                      <span className="min-w-0 truncate">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </InkShape>
+            </InkReveal>
+          ))}
+        </div>
       </div>
     </section>
   );

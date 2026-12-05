@@ -1,7 +1,11 @@
 // ============================================================
-// App.tsx — root shell.
-// The old 2s artificial loading screen was removed: it delayed
-// first paint on a static page for no benefit.
+// App.tsx — root shell, i.e. the sheet of stock.
+//
+// Two page-level plates mount here rather than per section:
+//   HalftoneDefs  the <pattern> registry every inline SVG fills
+//                 from — one definition, re-inked by CSS variables
+//                 in dark mode, instead of a copy per illustration.
+//   GrainOverlay  one fixed noise plate for the whole page.
 // ============================================================
 import { ThemeProvider } from "./context/ThemeContext";
 
@@ -10,6 +14,7 @@ import Footer from "./components/layout/Footer";
 
 import ScrollProgress from "./components/ui/ScrollProgress";
 import BackToTop from "./components/ui/BackToTop";
+import { GrainOverlay, HalftoneDefs } from "./components/ink";
 
 import Hero from "./components/sections/Hero";
 import About from "./components/sections/About";
@@ -24,7 +29,8 @@ import Contact from "./components/sections/Contact";
 export default function App() {
   return (
     <ThemeProvider>
-      <div className="min-h-screen bg-page text-secondary dark:text-white">
+      <div className="min-h-screen bg-stock text-body">
+        <HalftoneDefs />
         <ScrollProgress />
         <Navbar />
 
@@ -42,6 +48,7 @@ export default function App() {
 
         <Footer />
         <BackToTop />
+        <GrainOverlay />
       </div>
     </ThemeProvider>
   );

@@ -1,22 +1,27 @@
 // ============================================================
-// TechIcon — brand mark + official brand colour for a skill.
+// TechIcon — brand mark for a skill, printed in ONE of the three
+// inks. Never in its brand colour.
 //
-// Colours are the official Simple Icons hex values (taken from
-// the simple-icons dataset, not from memory).
+// This is the single biggest thing a tech-stack section does to
+// break a spot-ink palette: 40-odd logos in their official hex
+// values (#3776AB, #F7DF1E, #44B78B, ...) is 40 extra inks, and
+// the press only has three. So the glyph takes `currentColor` and
+// inherits whatever ink the thing around it is printed in — the
+// chip's label colour, or the body ink in a list.
 //
-// `dark` overrides exist only for marks that are effectively
-// invisible on the dark tile (#1F2937): GitHub's #181717 scores
-// 1.01:1 against it, i.e. not visible at all. Every override was
-// contrast-checked; all marks now clear 3:1 on the dark tile.
+// The `color` / `dark` fields in the map below are KEPT rather
+// than deleted: they are the record of which entries are real
+// brand marks and which are concepts with no logo at all, which is
+// what makes the fallback choices below reviewable. They are
+// simply not applied any more.
 //
 // Roughly a third of the stack is a concept, not a product — OOP,
 // Caching, DSA, Load Balancing. Those have no logo and no brand
-// colour, so they use a considered Feather glyph in currentColor.
+// colour, so they use a considered Feather glyph.
 //
 // Amazon pulled its marks from Simple Icons over trademark policy,
 // so AWS uses Font Awesome's FaAws.
 // ============================================================
-import type { CSSProperties } from "react";
 import type { IconType } from "react-icons";
 import {
   SiPython,
@@ -172,15 +177,12 @@ export function TechIcon({
   name: string;
   className?: string;
 }) {
-  const { icon: Glyph, color, dark } = ICONS[name] ?? FALLBACK;
+  const { icon: Glyph } = ICONS[name] ?? FALLBACK;
 
-  // Both themes are carried as custom properties; .tech-glyph picks the
-  // right one, since a single inline `color` cannot vary by theme.
-  const style = color
-    ? ({ "--tc": color, "--tc-dark": dark ?? color } as CSSProperties)
-    : undefined;
-
-  return <Glyph className={`tech-glyph shrink-0 ${className}`} style={style} />;
+  // currentColor, deliberately: the mark is printed in whichever
+  // ink its surroundings are already using, so a row of logos is
+  // one pass through the drum instead of forty.
+  return <Glyph className={`shrink-0 ${className}`} aria-hidden="true" />;
 }
 
 export const MAPPED_TECH = ICONS;

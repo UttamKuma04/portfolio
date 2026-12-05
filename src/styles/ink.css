@@ -1,0 +1,162 @@
+/* ============================================================
+   ink.css — THE INK SYSTEM. The only file that names a colour.
+   ------------------------------------------------------------
+   A Risograph duplicator prints one spot ink per pass. This
+   palette is three passes plus the stock, and nothing else:
+   every value below is either one of those three inks, the
+   stock, or a MEASURED product of inks overprinting.
+
+   To re-ink the whole site, change --ink-1 / --ink-2 / --ink-3
+   and --stock, then run `npm run ink`. It recomputes the "as
+   printed" and "overprint" blocks for you, prints the hexes to
+   paste back in, and fails if any pairing the design relies on has
+   dropped below WCAG AA.
+
+   See INK-SYSTEM.md for what each token controls.
+   ============================================================ */
+
+:root {
+  /* ── THE PRESS: 3 spot inks + 1 stock ───────────────────── */
+  --ink-1: #ff5277; /* fluorescent pink — shapes, accents, never body copy */
+  --ink-2: #2a5fa8; /* medium blue      — the workhorse text ink */
+  --ink-3: #ffc12e; /* yellow           — shapes and halftone washes only */
+  --stock: #f4eee1; /* cream newsprint  — the paper */
+
+  /* ── AS PRINTED (ink x stock). What the eye actually gets. ─ */
+  --ink-1-p: #f44d69; /* 2.98:1 on stock — decorative + large display only */
+  --ink-2-p: #285994; /* 6.18:1 on stock — AA at any size */
+  --ink-3-p: #f4b429; /* 1.59:1 on stock — decorative only, never text */
+
+  /* ── OVERPRINTS (ink x ink x stock) — measured, not guessed.
+     These are exactly what mix-blend-mode: multiply produces
+     where two ink shapes cross. They are tokens as well as
+     blends, so type can be SET in an overprint colour without
+     having to physically sit under two ink layers. */
+  --op-12: #281d45;  /* pink x blue   = plum        13.47:1 */
+  --op-23: #28431b;  /* blue x yellow = deep green   9.50:1 */
+  --op-13: #f43a13;  /* pink x yellow = vermilion    3.33:1 (large text only) */
+  --op-123: #28160c; /* all three     = the darkest 15.03:1 */
+
+  /* ── TYPE COLOUR. Never #000, never a reduced-alpha grey. ── */
+  --text-strong: var(--op-123); /* headings             15.03:1 */
+  --text-body: var(--op-123);   /* paragraph copy       15.03:1 */
+  --text-soft: var(--ink-2-p);  /* secondary, captions   6.18:1 */
+  --text-label: var(--ink-2-p); /* letterspaced caps     6.18:1 */
+  --text-accent: var(--op-12);  /* links, emphasis      13.47:1 */
+
+  /* ── RULES AND EDGES: a single ink, never a neutral grey. ── */
+  --rule: var(--ink-2-p);
+  --rule-soft: #cbbfa8; /* ink-2 at ~22% coverage, flattened for hairlines */
+
+  /* ── PRESS BEHAVIOUR ──────────────────────────────────────
+     --overprint is how crossing ink layers combine. Cream stock
+     is subtractive, so inks MULTIPLY. Dark mode flips it to
+     screen (see .dark) because light ink on black stock adds. */
+  --overprint: multiply;
+  --coverage: 1;   /* drum ink coverage; dark mode knocks back to .85 */
+  --ht-pitch: 6px; /* halftone screen pitch — 4-8px holds under 400px */
+
+  /* ── HALFTONE SCREENS (SVG <pattern>, 45deg) ──────────────
+     A lighter value of an ink is a DOT SCREEN of that ink, not
+     the ink at reduced alpha. Two dots per tile on a diagonal
+     is what produces the 45deg screen angle. */
+  --ht-1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Ccircle cx='1.5' cy='1.5' r='1.45' fill='%23f44d69'/%3E%3Ccircle cx='4.5' cy='4.5' r='1.45' fill='%23f44d69'/%3E%3C/svg%3E");
+  --ht-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Ccircle cx='1.5' cy='1.5' r='1.45' fill='%23285994'/%3E%3Ccircle cx='4.5' cy='4.5' r='1.45' fill='%23285994'/%3E%3C/svg%3E");
+  --ht-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Ccircle cx='1.5' cy='1.5' r='1.45' fill='%23f4b429'/%3E%3Ccircle cx='4.5' cy='4.5' r='1.45' fill='%23f4b429'/%3E%3C/svg%3E");
+
+  /* Coarse screen for big washes — same ink, fewer bigger dots. */
+  --ht-1-coarse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Ccircle cx='2.5' cy='2.5' r='2.1' fill='%23f44d69'/%3E%3Ccircle cx='7.5' cy='7.5' r='2.1' fill='%23f44d69'/%3E%3C/svg%3E");
+  --ht-2-coarse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Ccircle cx='2.5' cy='2.5' r='2.1' fill='%23285994'/%3E%3Ccircle cx='7.5' cy='7.5' r='2.1' fill='%23285994'/%3E%3C/svg%3E");
+  --ht-3-coarse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Ccircle cx='2.5' cy='2.5' r='2.1' fill='%23f4b429'/%3E%3Ccircle cx='7.5' cy='7.5' r='2.1' fill='%23f4b429'/%3E%3C/svg%3E");
+
+  /* Fine screen for small chips and hover states. */
+  --ht-1-fine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Ccircle cx='1' cy='1' r='0.95' fill='%23f44d69'/%3E%3Ccircle cx='3' cy='3' r='0.95' fill='%23f44d69'/%3E%3C/svg%3E");
+  --ht-2-fine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Ccircle cx='1' cy='1' r='0.95' fill='%23285994'/%3E%3Ccircle cx='3' cy='3' r='0.95' fill='%23285994'/%3E%3C/svg%3E");
+  --ht-3-fine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Ccircle cx='1' cy='1' r='0.95' fill='%23f4b429'/%3E%3Ccircle cx='3' cy='3' r='0.95' fill='%23f4b429'/%3E%3C/svg%3E");
+
+  /* ── RISO GRAIN: coarse feTurbulence — blotchy, not fine. ── */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.32' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E");
+  --grain-opacity: 0.16;
+  --grain-blend: multiply;
+
+  /* Uneven drum ink: sparse stock-coloured speckle knocked out of
+     a fill, so an ink shape reads at ~90-95% coverage. */
+  --speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' seed='3'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -2.1 0.95'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23s)' fill='%23f4eee1'/%3E%3C/svg%3E");
+
+  /* ── MISREGISTRATION: a bank of offsets, never one value.
+     Elements pick a slot by seed so the drift varies across the
+     page instead of every shape slipping the same direction. */
+  --reg-a: 2px;
+  --reg-a-y: -1px;
+  --reg-b: -1px;
+  --reg-b-y: 2px;
+  --reg-c: 1px;
+  --reg-c-y: 1px;
+  --reg-d: -2px;
+  --reg-d-y: -1px;
+  --reg-e: 1px;
+  --reg-e-y: -2px;
+
+  /* ── PRESS PASS TIMING: one ink per pass through the drum. ── */
+  --pass: 80ms;
+}
+
+/* ============================================================
+   DARK MODE — black newsprint stock.
+   NOT an inversion. The same three inks, pushed brighter and
+   knocked back to 85% drum coverage. The one real change is
+   --overprint: on black stock the inks are additive, so crossing
+   layers SCREEN (pink + blue = lavender) rather than multiplying
+   to mud, which is what multiply would give on a black ground.
+   ============================================================ */
+.dark {
+  --ink-1: #ff7d9b;
+  --ink-2: #6fa8f5;
+  --ink-3: #ffd45e;
+  --stock: #15130f; /* black newsprint */
+
+  /* As printed = ink laid down at 85% coverage over black stock. */
+  --ink-1-p: #dc6d86; /* 5.81:1 */
+  --ink-2-p: #6292d3; /* 5.78:1 */
+  --ink-3-p: #dcb752; /* 9.66:1 */
+
+  /* Screen overprints: brighter where inks cross, as light adds.
+     Computed from the inks AT 85% COVERAGE, not from the raw inks —
+     the knock-back happens on the drum, before the second pass
+     lands, so screening the raw values would overstate every
+     crossing. scripts/ink-check.mjs derives these. */
+  --op-12: #e9c0ea;  /* pink + blue   = lavender   11.70:1 */
+  --op-23: #e9e0e1;  /* blue + yellow = pale lime  14.35:1 */
+  --op-13: #fad6ad;  /* pink + yellow = apricot    13.50:1 */
+  --op-123: #fcedf1; /* all three     = warm white 16.40:1 */
+
+  --text-strong: var(--op-123);
+  --text-body: var(--op-123);
+  --text-soft: var(--ink-2-p);
+  --text-label: var(--ink-2-p);
+  --text-accent: var(--op-13);
+
+  --rule: var(--ink-2-p);
+  --rule-soft: #3b3730;
+
+  --overprint: screen;
+  --coverage: 0.85;
+
+  --ht-1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Ccircle cx='1.5' cy='1.5' r='1.45' fill='%23dc6d86'/%3E%3Ccircle cx='4.5' cy='4.5' r='1.45' fill='%23dc6d86'/%3E%3C/svg%3E");
+  --ht-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Ccircle cx='1.5' cy='1.5' r='1.45' fill='%236292d3'/%3E%3Ccircle cx='4.5' cy='4.5' r='1.45' fill='%236292d3'/%3E%3C/svg%3E");
+  --ht-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Ccircle cx='1.5' cy='1.5' r='1.45' fill='%23dcb752'/%3E%3Ccircle cx='4.5' cy='4.5' r='1.45' fill='%23dcb752'/%3E%3C/svg%3E");
+
+  --ht-1-coarse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Ccircle cx='2.5' cy='2.5' r='2.1' fill='%23dc6d86'/%3E%3Ccircle cx='7.5' cy='7.5' r='2.1' fill='%23dc6d86'/%3E%3C/svg%3E");
+  --ht-2-coarse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Ccircle cx='2.5' cy='2.5' r='2.1' fill='%236292d3'/%3E%3Ccircle cx='7.5' cy='7.5' r='2.1' fill='%236292d3'/%3E%3C/svg%3E");
+  --ht-3-coarse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Ccircle cx='2.5' cy='2.5' r='2.1' fill='%23dcb752'/%3E%3Ccircle cx='7.5' cy='7.5' r='2.1' fill='%23dcb752'/%3E%3C/svg%3E");
+
+  --ht-1-fine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Ccircle cx='1' cy='1' r='0.95' fill='%23dc6d86'/%3E%3Ccircle cx='3' cy='3' r='0.95' fill='%23dc6d86'/%3E%3C/svg%3E");
+  --ht-2-fine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Ccircle cx='1' cy='1' r='0.95' fill='%236292d3'/%3E%3Ccircle cx='3' cy='3' r='0.95' fill='%236292d3'/%3E%3C/svg%3E");
+  --ht-3-fine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Ccircle cx='1' cy='1' r='0.95' fill='%23dcb752'/%3E%3Ccircle cx='3' cy='3' r='0.95' fill='%23dcb752'/%3E%3C/svg%3E");
+
+  /* Grain reads as ink dust ON black stock, so it lightens. */
+  --grain-opacity: 0.2;
+  --grain-blend: screen;
+
+  --speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' seed='3'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -2.1 0.95'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23s)' fill='%2315130f'/%3E%3C/svg%3E");
+}

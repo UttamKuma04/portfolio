@@ -3,336 +3,697 @@
 @tailwind utilities;
 
 /* ============================================================
-   Mono-brutalist design system.
-   Signature traits: everything set in Courier New, 2px ink
-   borders, hard zero-blur offset shadows, and a tactile press
-   where the element sinks into its own shadow.
+   The printed layer.
+   Colour lives in styles/ink.css; this file is only mechanics —
+   how ink sits on stock, how plates slip out of register, how a
+   halftone screen is applied, and how a pass through the drum
+   reveals a layer. Nothing here names a colour.
    ============================================================ */
-:root {
-  /* Bare HSL triplets so Tailwind can inject an alpha channel for
-     opacity modifiers (text-ink/70). A raw `var(--x)` colour cannot be
-     split, and Tailwind 3 silently emits nothing for those utilities. */
-  --page-hsl: 0 0% 100%;
-  --ink-hsl: 206 52% 21%;    /* borders + hard shadows */
-  --sky-hsl: 207 100% 79%;   /* card fill, button hover */
-
-  /* Resolved forms, for use directly in plain CSS below. */
-  --page: hsl(var(--page-hsl));
-  --ink: hsl(var(--ink-hsl));
-  --sky: hsl(var(--sky-hsl));
-  --primary: #1e3a8a;        /* links, accents */
-  --text: #374151;
-  --text-light: #4b5563;
-  --rule: rgba(55, 65, 81, 0.12);
-
-  --shadow-color: var(--ink);
-  --card-bg: var(--sky);
-  --btn-bg: #ffffff;
-  --tile-bg: #f3f4f6;
-  --btn-bg-hover: var(--sky);
-  --squiggle: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 14' preserveAspectRatio='none'><path d='M3 9c22-5 44 3 66-1s44-6 66-1 44 7 66 2' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round'/></svg>");
-}
-
-.dark {
-  --page-hsl: 221 39% 11%;
-  --ink-hsl: 0 0% 100%;
-  --sky-hsl: 217 19% 27%;
-
-  --page: hsl(var(--page-hsl));
-  --ink: hsl(var(--ink-hsl));
-  --sky: hsl(var(--sky-hsl));
-  --primary: #96cfff;
-  --text: #ffffff;
-  --text-light: rgba(255, 255, 255, 0.85);
-  --rule: rgba(255, 255, 255, 0.12);
-
-  --shadow-color: #ffffff;
-  --card-bg: #1f2937;
-  --btn-bg: #1f2937;
-  --tile-bg: #1f2937;
-  --btn-bg-hover: #374151;
-}
 
 @layer base {
-  /* The defining typographic choice: monospace for the whole page. */
-  * {
-    font-family: "Courier New", Courier, monospace;
-  }
-
   html {
     scroll-behavior: smooth;
     overflow-x: hidden;
-  }
-
-  body {
-    overflow-x: clip;
+    background-color: var(--stock);
   }
 
   body {
     margin: 0;
-    background-color: var(--page);
-    color: var(--text);
-    line-height: inherit;
+    overflow-x: clip;
+    background-color: var(--stock);
+    color: var(--text-body);
+    font-family: Nunito, system-ui, sans-serif;
+    /* 1.65 — inside the 1.6-1.7 band the brief asks for. */
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
+  /* The display face is set at a storybook weight: chunky enough
+     to read as painted lettering, not as a bold sans. */
+  h1,
+  h2,
+  h3 {
+    font-family: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+    font-weight: 700;
+    line-height: 1.08;
+    color: var(--text-strong);
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* The focus ring is an ink stamp, not a glow. */
   :focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 3px solid var(--ink-2-p);
     outline-offset: 3px;
+    border-radius: 2px;
   }
 
   ::selection {
-    background: var(--sky);
-    color: var(--ink);
+    /* Flat ink on the selected run, never a translucent wash. */
+    background: var(--ink-3-p);
+    color: var(--op-123); /* 9.43:1 */
+  }
+  /* On black stock the yellow plate is the light value, so the run
+     has to knock back OUT to the stock colour (9.66:1) — reusing the
+     light-mode pairing here would land at 1.69:1. */
+  .dark ::selection {
+    background: var(--ink-3-p);
+    color: var(--stock);
   }
 }
 
 @layer components {
-  /* ── The card: ink border + hard shadow, sinks when pressed ── */
-  .card-minimal {
-    border: 2px solid var(--ink);
-    background: var(--card-bg);
-    border-radius: 1rem;
-    box-shadow: 0 4px 0 var(--shadow-color);
-    transform: translateY(0);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-    overflow: hidden;
-  }
-  .card-minimal:hover {
-    transform: translateY(2px);
-    box-shadow: 0 2px 0 var(--shadow-color);
-  }
-  .card-minimal:active {
-    transform: translateY(4px);
-    box-shadow: 0 0 0 var(--shadow-color);
+  /* ══════════════════════════════════════════════════════════
+     1. OVERPRINT
+     The one rule that makes three inks behave like three inks.
+     Any element carrying .overprint multiplies (or, on black
+     stock, screens) into whatever ink is already down.
+
+     WHERE THE BLEND ACTUALLY LANDS, which is worth understanding
+     before moving any of this around:
+
+     Sections set `isolation: isolate`, and so does anything with a
+     transform (every .ink-pass reveal, every tilted chip). A blend
+     only reaches back as far as the nearest isolated group, and an
+     isolated group starts with a TRANSPARENT backdrop — so:
+
+       * plate crossing plate  -> genuinely overprints. Pink over
+         blue prints plum. This is the payoff, and it is why the
+         decorative plates are positioned to cross on purpose.
+       * plate over bare paper -> renders flat. Multiply against a
+         transparent backdrop is a no-op.
+
+     That second case is correct, not a bug, because every ink
+     token is ALREADY the ink-times-stock value (--ink-1-p, not
+     --ink-1). A lone plate therefore paints exactly the colour
+     that ink would print on this paper, and the blend is reserved
+     for the crossings where it has something to mix with.
+
+     Isolation also keeps a section's blends off the fixed grain
+     plate, which sits above everything at z-index 9998.
+     ══════════════════════════════════════════════════════════ */
+  .overprint {
+    mix-blend-mode: var(--overprint);
   }
 
-  /* A flat variant for surfaces that shouldn't read as pressable. */
-  .card-flat {
-    border: 2px solid var(--ink);
-    background: var(--card-bg);
-    border-radius: 1rem;
-    overflow: hidden;
+  /* A section is one printed group. Content sits above the plates. */
+  .plate-group {
+    position: relative;
+    isolation: isolate;
   }
 
-  /* ── The button: same press mechanic as the card ──
-     The reference drives this with `top`, but `top` is a layout
-     property: on a positioned element that also sets `bottom`
-     (a fixed back-to-top button, say) `top: 0` stretches the
-     element across the viewport instead of nudging it. `transform`
-     is visually identical here and safe at any position. */
-  .btn-outline,
-  .btn-float {
+  /* Decorative ink plates go behind; everything else floats above,
+     so an overprint can never darken the type sitting on it. */
+  .plate {
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+    mix-blend-mode: var(--overprint);
+    opacity: var(--coverage);
+  }
+
+  .above-plate {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     2. HALFTONE
+     A lighter value of an ink is a dot screen of that ink. These
+     utilities are the CSS-background half of the system; the
+     inline-SVG half lives in <Halftone /> as <pattern> defs.
+
+     ┌─ RULE, MEASURED, NOT NEGOTIABLE ────────────────────────┐
+     │ NEVER put text over a halftone screen. A glyph pixel    │
+     │ landing on a dot is judged against the DOT, not against │
+     │ the averaged tint, and the worst case is:               │
+     │   light: body over an ink-2 dot ....... 2.43:1  FAIL    │
+     │   dark:  body over an ink-3 dot ....... 1.69:1  FAIL    │
+     │ Screens are therefore used for washes, shading, rules,  │
+     │ illustrations and label-free hover plates only. Anything │
+     │ carrying type sits on bare stock or on a FLAT ink whose  │
+     │ pairing is checked (see scripts/ink-check.mjs).          │
+     └─────────────────────────────────────────────────────────┘
+     ══════════════════════════════════════════════════════════ */
+  .ht-1 { background-image: var(--ht-1); }
+  .ht-2 { background-image: var(--ht-2); }
+  .ht-3 { background-image: var(--ht-3); }
+  .ht-1-coarse { background-image: var(--ht-1-coarse); }
+  .ht-2-coarse { background-image: var(--ht-2-coarse); }
+  .ht-3-coarse { background-image: var(--ht-3-coarse); }
+  .ht-1-fine { background-image: var(--ht-1-fine); }
+  .ht-2-fine { background-image: var(--ht-2-fine); }
+  .ht-3-fine { background-image: var(--ht-3-fine); }
+
+  /* ══════════════════════════════════════════════════════════
+     3. MISREGISTRATION
+     Each element picks a slot (a-e) from ink.css, so the drift
+     varies element to element instead of the whole page sliding
+     the same way. 1-3px, and only ever on a duplicated layer or
+     a decorative plate — never on the live text itself.
+     ══════════════════════════════════════════════════════════ */
+  .reg-a { --reg-x: var(--reg-a);   --reg-y: var(--reg-a-y); }
+  .reg-b { --reg-x: var(--reg-b);   --reg-y: var(--reg-b-y); }
+  .reg-c { --reg-x: var(--reg-c);   --reg-y: var(--reg-c-y); }
+  .reg-d { --reg-x: var(--reg-d);   --reg-y: var(--reg-d-y); }
+  .reg-e { --reg-x: var(--reg-e);   --reg-y: var(--reg-e-y); }
+
+  .misreg {
+    transform: translate(var(--reg-x, 1px), var(--reg-y, 1px));
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     4. INK INCONSISTENCY
+     Sparse stock-coloured speckle knocked out of a fill, so an
+     ink block sits at ~90-95% coverage like a tired drum.
+     ══════════════════════════════════════════════════════════ */
+  .uneven-ink::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    background-image: var(--speckle);
+    background-repeat: repeat;
+    pointer-events: none;
+    opacity: 0.85;
+    border-radius: inherit;
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     5. STAMPED CHIP — skills and tech. Flat ink block, hand-cut
+     silhouette, slightly rotated, label printed a touch off.
+     ------------------------------------------------------------
+     HOVER: a chip carries a label, so it must NOT swap its fill
+     for a halftone (see the rule in section 2). Instead it does
+     the other two things a press does — the second-ink plate
+     behind it slides to the opposite side of the register, and
+     the chip itself nudges a pixel. Fill and label colour never
+     change, so the contrast pairing is fixed by construction.
+     ══════════════════════════════════════════════════════════ */
+  .chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 9px 14px 8px 13px / 13px 8px 14px 9px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    transform: rotate(var(--chip-tilt, -0.8deg));
+    transition: transform 120ms steps(2, end);
+  }
+
+  /* TWO PLATES, ONE OUT OF REGISTER.
+     The chip's own background is the under-plate; __fill is the
+     top plate, offset 2px, and the label rides on __fill. Paint
+     order does the work — no blend mode is involved, so the
+     label's ground is always exactly one flat ink and its
+     contrast is fixed by construction rather than by luck.
+
+     The under-plate is set to the OVERPRINT colour the two inks
+     would actually make on press (pink x yellow = vermilion), so
+     the exposed 2px edge is the colour a real second pass gives. */
+  .chip__fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--chip-ink, var(--ink-1-p));
+    transform: translate(-2px, 2px);
+    transition: transform 120ms steps(2, end);
+  }
+
+  .chip__label {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  /* The top plate crosses to the other side of the register: which
+     ink reads as "on top" flips sides, and neither colour changes. */
+  .chip:hover .chip__fill,
+  .chip:focus-visible .chip__fill {
+    transform: translate(2px, -2px);
+  }
+
+  .chip:hover,
+  .chip:focus-visible {
+    transform: rotate(var(--chip-tilt, -0.8deg)) translate(1px, -1px);
+  }
+
+  /* Each variant is one flat ink for the label to sit on. Labels are
+     set in the darkest overprint on cream and knocked out to the
+     stock colour on black — both measured, never guessed. */
+  .chip-1 {
+    background-color: var(--op-13); /* pink x yellow, the exposed edge */
+    --chip-ink: var(--ink-1-p);
+    color: var(--op-123); /* 5.05:1 on flat pink */
+  }
+  .dark .chip-1 { color: var(--stock); } /* 5.81:1 */
+
+  .chip-2 {
+    background-color: var(--op-12); /* blue x pink */
+    --chip-ink: var(--ink-2-p);
+    color: var(--stock); /* 6.16:1 on flat blue */
+  }
+
+  .chip-3 {
+    background-color: var(--op-13); /* yellow x pink */
+    --chip-ink: var(--ink-3-p);
+    color: var(--op-123); /* 9.43:1 on flat yellow */
+  }
+  .dark .chip-3 { color: var(--stock); } /* 9.66:1 */
+
+  /* Outline chip: the stock shows through, the edge is one ink.
+     An inset ring, not a drop shadow — it is an outline. */
+  .chip-stock {
+    background-color: var(--ink-3-p);
+    --chip-ink: var(--stock);
+    color: var(--text-soft); /* 6.16:1 on stock */
+  }
+  .chip-stock .chip__fill {
+    box-shadow: inset 0 0 0 2px var(--ink-2-p);
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     6. PRESS BUTTON — the same two-plate construction as a chip.
+     No offset shadow, no lift. Hover and press re-register the
+     plates: the top plate slides across the register and the
+     under-plate's exposed edge jumps to the opposite corner, the
+     way a second pass lands slightly off the first.
+     ══════════════════════════════════════════════════════════ */
+  .press-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    padding: 0;
+    background-color: var(--ink-3-p); /* under-plate */
+    border-radius: 12px 20px 14px 18px / 18px 13px 20px 14px;
+    font-family: Nunito, system-ui, sans-serif;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--text-strong);
+    cursor: pointer;
+    transform: rotate(var(--btn-tilt, -0.7deg));
+    transition: transform 110ms steps(2, end);
+  }
+
+  /* Top plate: stock paper with a single-ink outline. */
+  .press-btn__fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--stock);
+    box-shadow: inset 0 0 0 2.5px var(--ink-2-p);
+    transform: translate(-2px, 2px);
+    transition: transform 110ms steps(2, end);
+  }
+
+  .press-btn__label {
+    position: relative;
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border: 2px solid var(--ink);
-    background: var(--btn-bg);
-    color: var(--text);
-    border-radius: 0.5rem;
-    padding: 0.75rem 1.5rem;
-    box-shadow: 0 4px 0 var(--shadow-color);
-    transform: translateY(0);
-    transition: background 0.15s ease, transform 0.15s ease,
-      box-shadow 0.15s ease, color 0.15s ease;
-    cursor: pointer;
-  }
-  .btn-outline:hover,
-  .btn-float:hover {
-    background: var(--btn-bg-hover);
-    transform: translateY(2px);
-    box-shadow: 0 2px 0 var(--shadow-color);
-  }
-  .btn-outline:active,
-  .btn-float:active {
-    transform: translateY(4px);
-    box-shadow: 0 0 0 var(--shadow-color);
+    padding: 0.7rem 1.35rem;
   }
 
-  .btn-outline:disabled,
-  .btn-float:disabled {
-    opacity: 0.55;
+  .press-btn:hover .press-btn__fill {
+    transform: translate(2px, -2px);
+  }
+  .press-btn:hover {
+    transform: rotate(var(--btn-tilt, -0.7deg)) translate(1px, -1px);
+  }
+  .press-btn:active .press-btn__fill {
+    transform: translate(0, 0);
+  }
+  .press-btn:active {
+    transform: rotate(var(--btn-tilt, -0.7deg)) translate(-1px, 2px);
+  }
+
+  /* The single primary action per view: a solid pink top plate.
+     Pink fails AA as TYPE on stock (2.97:1) but is comfortable as
+     a GROUND under the darkest overprint (5.05:1), which is the
+     only way it is ever used for anything carrying words. */
+  .press-btn-ink {
+    background-color: var(--op-12); /* pink x blue, the exposed edge */
+    color: var(--op-123);
+  }
+  .press-btn-ink .press-btn__fill {
+    background-color: var(--ink-1-p);
+    box-shadow: inset 0 0 0 2.5px var(--op-12);
+  }
+  .dark .press-btn-ink {
+    color: var(--stock);
+  }
+  .dark .press-btn-ink .press-btn__fill {
+    box-shadow: inset 0 0 0 2.5px var(--ink-3-p);
+  }
+
+  .press-btn-sm .press-btn__label {
+    padding: 0.4rem 0.9rem;
+    font-size: 0.8125rem;
+  }
+
+  .press-btn:disabled {
     cursor: not-allowed;
-    transform: translateY(0);
-    box-shadow: 0 4px 0 var(--shadow-color);
+    color: var(--text-soft);
+    transform: rotate(var(--btn-tilt, -0.7deg));
+  }
+  /* Disabled reads as "not inked yet": the plates snap into perfect
+     register, which is the one state on the page that looks
+     machine-set rather than printed. The ground stays bare stock so
+     the label still clears AA at 6.16:1. */
+  .press-btn:disabled {
+    background-color: var(--rule-soft);
+  }
+  .press-btn:disabled .press-btn__fill {
+    background-color: var(--stock);
+    box-shadow: inset 0 0 0 2.5px var(--rule-soft);
+    transform: translate(0, 0);
   }
 
-  /* Square variant for icon-only floating controls. */
-  .btn-float {
-    padding: 0.75rem;
+  /* ══════════════════════════════════════════════════════════
+     6b. INK SHAPE — the card replacement. Three plates:
+       1. a halftone screen plate, offset one way
+       2. the hand-cut stock shape (where all the type lives)
+       3. a single-ink outline, offset the other way
+     Type only ever sits on plate 2, which is bare stock, so the
+     screen can be as heavy as the design wants.
+     ══════════════════════════════════════════════════════════ */
+  .ink-shape {
+    position: relative;
+    transform: rotate(var(--shape-tilt, -0.6deg));
   }
 
-  .btn-outline.btn-sm {
-    padding: 0.5rem 1rem;
-    font-size: 0.875rem;
+  .ink-shape__screen,
+  .ink-shape__ground,
+  .ink-shape__edge {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
   }
 
-  /* Filled variant for the single primary action per view. */
-  .btn-solid {
-    background: var(--sky);
-    color: var(--ink);
-  }
-  .dark .btn-solid {
-    background: #374151;
-    color: #ffffff;
+  /* Plate 1 — the screen. Overprints the page, so where it crosses
+     a section wash the two inks genuinely mix. */
+  .ink-shape__screen {
+    background-color: var(--stock);
+    background-image: var(--shape-screen, var(--ht-3));
+    mix-blend-mode: var(--overprint);
+    opacity: var(--coverage);
+    transform: translate(var(--reg-x, 3px), var(--reg-y, -3px));
   }
 
-  /* 100vh on iOS Safari measures the viewport BEHIND the dynamic
-     toolbar, so a 100vh hero pushes its own content below the fold.
-     svh is the small-viewport height; the plain vh line stays as a
-     fallback for browsers without svh support. */
+  /* Plate 2 — hand-cut stock. Opaque: this is what guarantees the
+     type below it is judged against the paper and nothing else. */
+  .ink-shape__ground {
+    background-color: var(--stock);
+  }
+
+  /* Plate 3 — the outline, out of register with the cut edge. */
+  .ink-shape__edge {
+    box-shadow: inset 0 0 0 2.5px var(--shape-edge, var(--ink-2-p));
+    transform: translate(
+      calc(var(--reg-x, 3px) * -0.6),
+      calc(var(--reg-y, -3px) * -0.6)
+    );
+    transition: transform 140ms steps(2, end);
+  }
+
+  .ink-shape__body {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Hover re-registers the outline and slides the screen, so the
+     card "reprints" a hair off. No lift, no shadow, no scale. */
+  .ink-shape-hover:hover .ink-shape__edge {
+    transform: translate(var(--reg-x, 3px), var(--reg-y, -3px));
+  }
+  .ink-shape__screen {
+    transition: transform 140ms steps(2, end);
+  }
+  .ink-shape-hover:hover .ink-shape__screen {
+    transform: translate(
+      calc(var(--reg-x, 3px) * -1),
+      calc(var(--reg-y, -3px) * -1)
+    );
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     6c. NAV LINK — the current section is marked by a plate of
+     ink sitting under the word, not by recolouring the word. The
+     plate is a hand-cut shape that grows in from nothing, which
+     is the only "animation" here that is not a register shift.
+     ══════════════════════════════════════════════════════════ */
+  .nav-link {
+    position: relative;
+    display: inline-block;
+    padding: 0.35rem 0.7rem;
+    font-family: Nunito, system-ui, sans-serif;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text-soft); /* 6.16:1 on stock */
+    cursor: pointer;
+    transform: rotate(var(--chip-tilt, -0.5deg));
+  }
+
+  .nav-link__plate {
+    position: absolute;
+    inset: auto 0.35rem 0.1rem;
+    height: 0.42em;
+    border-radius: 7px 11px 6px 10px / 10px 6px 11px 7px;
+    background-color: var(--ink-3-p);
+    mix-blend-mode: var(--overprint);
+    opacity: 0;
+    transform: scaleX(0.3);
+    transform-origin: left center;
+    transition: opacity 120ms steps(2, end), transform 120ms steps(3, end);
+  }
+
+  .nav-link:hover .nav-link__plate {
+    opacity: var(--coverage);
+    transform: scaleX(1);
+  }
+
+  /* react-scroll's spy class. The plate stays down and switches to
+     pink, so the current section is a different INK, not a tint. */
+  .nav-link-on {
+    color: var(--text-strong);
+  }
+  /* op-13, not bare pink: this plate is what tells you which
+     section you are in, so it is a meaningful graphic owing 3:1,
+     and pink on cream is 2.98:1. The hover plate above can stay
+     yellow because hover is not the only cue. */
+  .nav-link-on .nav-link__plate {
+    opacity: var(--coverage);
+    transform: scaleX(1);
+    background-color: var(--op-13);
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     7. PRINTED TYPE ROLES
+     ══════════════════════════════════════════════════════════ */
+
+  /* Small labels: letterspaced caps in a single ink. */
+  .label-cap {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-label);
+  }
+
+  /* Body copy, capped at the readable measure. */
+  .copy {
+    max-width: 68ch;
+    line-height: 1.65;
+    color: var(--text-body);
+  }
+
+  /* The picture-book line: one short sentence under an illustration,
+     set italic in a single ink. */
+  .caption {
+    font-style: italic;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--text-soft);
+    max-width: 46ch;
+  }
+
+  /* A word with a flat ink shape printed behind it. The plate is a
+     pseudo-element so it can overprint without wrapping the text in
+     another node. */
+  /* Deliberately NOT `isolation: isolate`: an isolated group starts
+     with a transparent backdrop, and multiply against transparent is
+     a no-op — the plate would print flat and never overprint the
+     section beneath it. Without isolation the z-index:-1 plate lands
+     in the section's own group and mixes with the ink already there. */
+  .ink-behind {
+    position: relative;
+    display: inline-block;
+    padding: 0 0.32em 0.06em;
+  }
+  .ink-behind::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0.12em -0.1em 0.04em;
+    background-color: var(--plate-color, var(--ink-3-p));
+    border-radius: 10px 22px 12px 18px / 16px 10px 20px 12px;
+    mix-blend-mode: var(--overprint);
+    opacity: var(--coverage);
+    transform: rotate(var(--plate-tilt, -1deg));
+  }
+  /* On cream the darkest overprint reads against the yellow plate at
+     9.43:1. On black stock that same pairing collapses to 1.69:1,
+     because the plate is now the LIGHT value — so the word knocks
+     out to the stock colour instead (9.66:1). */
+  .dark .ink-behind {
+    color: var(--stock);
+  }
+
+  /* Oversized painted numeral for the project spreads. Printed as a
+     flat ink shape in its own right, so it overprints the plate it
+     sits on rather than floating over it. */
+  .numeral {
+    font-family: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+    font-weight: 800;
+    font-size: clamp(4.5rem, 16vw, 9rem);
+    line-height: 0.76;
+    /* op-13 (pink x yellow), not bare pink: these numerals carry the
+       spread order, so they are meaningful graphics and owe 3:1.
+       Pink on cream is 2.97:1 — it misses by a hair. */
+    color: var(--op-13);
+    mix-blend-mode: var(--overprint);
+    opacity: var(--coverage);
+    user-select: none;
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     8. RULES
+     A printed rule is a halftone band, not a 1px grey line.
+     ══════════════════════════════════════════════════════════ */
+  .rule-dots {
+    height: 4px;
+    background-image: var(--ht-2);
+    background-repeat: repeat-x;
+    border: 0;
+  }
+
+  .rule-ink {
+    height: 2.5px;
+    background-color: var(--ink-2-p);
+    border: 0;
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     9. FIELDS — stock showing through a stamped ink edge.
+     ══════════════════════════════════════════════════════════ */
+  .ink-field {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 0;
+    border-radius: 10px 16px 11px 15px / 15px 10px 16px 11px;
+    background-color: var(--stock);
+    color: var(--text-strong);
+    box-shadow: inset 0 0 0 2.5px var(--rule-soft);
+    font-family: Nunito, system-ui, sans-serif;
+    font-size: 0.9375rem;
+    transition: box-shadow 120ms steps(2, end);
+  }
+  .ink-field::placeholder {
+    color: var(--text-soft);
+    opacity: 0.75;
+  }
+  .ink-field:focus {
+    outline: none;
+    box-shadow: inset 0 0 0 2.5px var(--ink-1-p);
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     10. RHYTHM — generous paper margins. Let the stock breathe.
+     ══════════════════════════════════════════════════════════ */
+  .section {
+    position: relative;
+    isolation: isolate;
+    padding: 5.5rem 1.5rem;
+  }
+  @media (min-width: 640px) {
+    .section { padding: 6.5rem 2.5rem; }
+  }
+  @media (min-width: 1024px) {
+    .section { padding: 8rem 4.5rem; }
+  }
+  @media (min-width: 1280px) {
+    .section { padding: 9rem 7rem; }
+  }
+
   .hero-shell {
     min-height: 100vh;
     min-height: 100svh;
   }
 
-  /* ── Rotating hero headline ──
-     Courier New advances a fixed 0.6em per character, so the width of
-     the longest role is fully predictable. This clamp is tuned so that
-     18 characters ("Software Developer") always fit on one line from
-     320px up, capping at 6rem — which is why the headline can swap
-     words without ever reflowing. Keep them in sync if roles get longer. */
-  .hero-role {
-    /* Sized so the longest role still fits on one line at 320px even
-       when the platform monospace is wider than Courier New's 0.600em
-       advance (Android has no Courier New and substitutes). The old
-       7.2vw/1.5rem left 13px of headroom and clipped on narrow phones,
-       because `nowrap` means overflow instead of reflow. */
-    font-size: clamp(1.25rem, 6.6vw, 6rem);
-    line-height: 1.08;
-    white-space: nowrap;
+  /* ══════════════════════════════════════════════════════════
+     11. MOTION — printed, not animated.
+     Each .ink-pass element is one pass through the drum. The
+     stagger is per INK LAYER (--layer 0|1|2), 80ms apart, so a
+     group assembles ink by ink rather than item by item.
+     Opacity steps rather than fades; the only movement is the
+     plate dropping into register.
+     ══════════════════════════════════════════════════════════ */
+  .ink-pass {
+    opacity: 0;
+    transform: translate3d(-3px, 5px, 0);
+  }
+  .ink-pass.is-printed {
+    opacity: var(--coverage);
+    transform: translate3d(0, 0, 0);
+    transition: opacity 180ms steps(3, end), transform 180ms steps(3, end);
+    transition-delay: calc(var(--layer, 0) * var(--pass));
+  }
+  /* Elements that must end fully opaque (type) rather than at drum
+     coverage opt out of the coverage knock-back. */
+  .ink-pass.is-printed.pass-solid {
+    opacity: 1;
   }
 
-  /* Terminal block caret. */
-  .hero-caret {
+  /* The caret on the hero headline: a printed block, hard on/off. */
+  .ink-caret {
     display: inline-block;
-    width: 0.52em;
-    height: 0.78em;
-    margin-left: 0.06em;
-    vertical-align: -0.04em;
-    background: currentColor;
-    animation: caret-blink 1.05s steps(1) infinite;
+    width: 0.46em;
+    height: 0.72em;
+    margin-left: 0.07em;
+    vertical-align: -0.02em;
+    /* op-13 rather than bare pink: as a decorative block the caret
+       still needs 3:1, and pink on cream is 2.97:1. */
+    background-color: var(--op-13);
+    animation: caret-print 1.1s steps(1) infinite;
   }
-  @keyframes caret-blink {
+  .dark .ink-caret {
+    background-color: var(--ink-1-p); /* 5.81:1 on black stock */
+  }
+  @keyframes caret-print {
     0%, 49.9% { opacity: 1; }
     50%, 100% { opacity: 0; }
   }
 
-  /* ── Tech logo tiles ──
-     Brand colour is passed per icon as --tc / --tc-dark, because a
-     single inline `color` cannot change between light and dark.
-     Concept icons set neither and fall back to currentColor. */
-  .tech-glyph {
-    color: var(--tc, currentColor);
-  }
-  .dark .tech-glyph {
-    color: var(--tc-dark, var(--tc, currentColor));
-  }
-
-  .tech-tile {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 1rem;
-    border: 2px solid hsl(var(--ink-hsl) / 0.22);
-    background: var(--tile-bg);
-    transition: transform 0.15s ease, border-color 0.15s ease;
-  }
-  .tech-tile:hover {
-    transform: translateY(-2px);
-    border-color: hsl(var(--ink-hsl) / 0.55);
-  }
-
-  /* ============================================================
-     SKETCH LAYER — outlines are drawn by rough.js (see SketchCard),
-     not by border-radius. rough emits the geometry; these classes
-     supply the colour so the frame follows the theme.
-     ============================================================ */
-  .sketch-card {
-    position: relative;
-  }
-
-  .sketch-card__frame {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    /* roughness throws strokes a few px past the box */
-    overflow: visible;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-
-  .sketch-card:hover .sketch-stroke {
-    stroke-width: 3.2;
-  }
-
-  /* Content must clear the frame. */
-  .sketch-card > *:not(.sketch-card__frame) {
-    position: relative;
-    z-index: 1;
-  }
-
-  /* Lift instead of the hard-shadow press: a box-shadow would trace a
-     rectangle the hand-drawn edge no longer follows. */
-  .sketch-card {
-    transition: transform 0.18s ease;
-  }
-  .sketch-card:hover {
-    transform: translateY(-3px);
-  }
-
-  /* Hand-drawn squiggle under section headings. A mask, not a filled
-     SVG, so the stroke picks up the theme colour. */
-  .sketch-underline {
-    position: relative;
-    display: inline-block;
-  }
-
-  .sketch-underline::after {
-    content: "";
-    position: absolute;
-    left: -2%;
-    right: -2%;
-    bottom: -0.42em;
-    height: 0.3em;
-    background-color: var(--primary);
-    -webkit-mask-image: var(--squiggle);
-    mask-image: var(--squiggle);
-    -webkit-mask-size: 100% 100%;
-    mask-size: 100% 100%;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-  }
-
-  .sketch-badge {
-    border-radius: 62% 38% 55% 45% / 45% 58% 42% 55%;
-  }
-
-  /* ── Rhythm ── */
-  .section {
-    padding-top: 4rem;
-    padding-bottom: 4rem;
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
-  }
-  @media (min-width: 640px) {
-    .section { padding-left: 2rem; padding-right: 2rem; }
-  }
-  @media (min-width: 1024px) {
-    .section { padding-top: 4rem; padding-bottom: 4rem; padding-left: 4rem; padding-right: 4rem; }
-  }
-  @media (min-width: 1280px) {
-    .section { padding-left: 6rem; padding-right: 6rem; }
-  }
-
-  /* ── Tech marquee: duplicate the track and translate -50% ── */
+  /* ══════════════════════════════════════════════════════════
+     12. MARQUEE — unchanged mechanic, printed edges.
+     ══════════════════════════════════════════════════════════ */
   .marquee {
     display: flex;
     width: max-content;
-    animation: marquee-scroll 42s linear infinite;
+    animation: marquee-scroll 54s linear infinite;
   }
   .marquee:hover {
     animation-play-state: paused;
@@ -341,88 +702,62 @@
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }
   }
-
-  /* Fade the marquee out at both edges. */
+  /* Trimmed, not faded. The stops are HARD (each colour given the
+     same start and end position), so this interpolates nothing and
+     there is no gradient anywhere on the page — the row simply ends
+     at a cut line, the way a printed strip would. */
   .marquee-mask {
-    mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
-  }
-
-  /* Hero backdrop: faint ink grid, matching the 2px border language. */
-  .hero-grid {
-    background-image:
-      linear-gradient(to right, var(--rule) 2px, transparent 2px),
-      linear-gradient(to bottom, var(--rule) 2px, transparent 2px);
-    background-size: 72px 72px;
-    mask-image: radial-gradient(ellipse 70% 55% at 50% 45%, #000 10%, transparent 70%);
-    -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 45%, #000 10%, transparent 70%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0 1.5%, #000 1.5% 98.5%, transparent 98.5% 100%);
+    mask-image: linear-gradient(to right, transparent 0 1.5%, #000 1.5% 98.5%, transparent 98.5% 100%);
   }
 }
 
-/* ── Paint layer ─────────────────────────────────────────────
-   Wash colour and geometry are generated per card in SketchCard,
-   not declared here: two fixed tints repeated across every card read
-   as a pattern rather than as paint. */
-
-/* Paper grain over the whole page. */
-body::after {
-  content: "";
+/* ============================================================
+   RISO GRAIN — one coarse, blotchy noise plate over the whole
+   page. Fixed, so it reads as the paper's own tooth rather than
+   something attached to the content. Never interactive.
+   ============================================================ */
+.grain-overlay {
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  z-index: 9998;
   pointer-events: none;
-  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/></filter><rect width='180' height='180' filter='url%28%23n%29'/></svg>");
+  background-image: var(--grain);
   background-repeat: repeat;
-  opacity: 0.05;
-  mix-blend-mode: multiply;
-}
-.dark body::after,
-body:is(.dark *)::after {
-  opacity: 0.07;
-  mix-blend-mode: overlay;
+  background-size: 220px 220px;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--grain-blend);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  body::after { opacity: 0.03; }
-}
-
-/* SVG paint for the rough.js frames. Deliberately OUTSIDE
-   @layer components: these class names are applied from a lookup in
-   SketchCard, and anything Tailwind's scanner cannot prove is used
-   gets dropped from the component layer. */
-.sketch-fill {
-  fill: var(--card-bg);
-  stroke: none;
-}
-.sketch-stroke {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: stroke-width 0.15s ease;
-}
-.sketch-hachure {
-  fill: none;
-  stroke: hsl(var(--ink-hsl) / 0.16);
-  stroke-width: 0.8;
-  stroke-linecap: round;
-}
-
-::-webkit-scrollbar { width: 12px; }
-::-webkit-scrollbar-track { background: var(--page); }
+/* Scrollbar, printed. */
+::-webkit-scrollbar { width: 13px; }
+::-webkit-scrollbar-track { background-color: var(--stock); background-image: var(--ht-2-fine); }
 ::-webkit-scrollbar-thumb {
-  background: var(--ink);
-  border: 3px solid var(--page);
+  background-color: var(--ink-2-p);
+  border: 3px solid var(--stock);
   border-radius: 999px;
 }
 
+/* ============================================================
+   REDUCED MOTION — the press stops. Every plate is already down.
+   ============================================================ */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .marquee { animation: none; }
-  *, *::before, *::after {
+  .ink-caret { animation: none; opacity: 1; }
+  .ink-pass,
+  .ink-pass.is-printed {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    transition-delay: 0s;
+  }
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }

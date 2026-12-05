@@ -1,53 +1,86 @@
 /** @type {import('tailwindcss').Config} */
 
-// Token names mirror the reference design: `primary` for the accent,
-// `secondary` / `secondary-light` for body copy, plus `ink` and `sky`
-// for the border-and-hard-shadow component language.
+// ============================================================
+// Tailwind is a thin naming layer over src/styles/ink.css.
+// Every colour here resolves to an ink token — there are no hex
+// literals in this file on purpose, so re-inking the site is a
+// one-file change.
+//
+// NOTE ON ALPHA: these colours are `var()` references, so Tailwind
+// cannot split an alpha channel out of them and `text-ink2/70`
+// emits nothing. That is deliberate and matches the press: a
+// lighter value of an ink is a HALFTONE of that ink (see the
+// `bg-ht-*` utilities in index.css), never the ink faded out.
+// ============================================================
 export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   darkMode: "class",
   theme: {
     extend: {
       fontFamily: {
-        // Monospace is the body font, not an accent.
-        sans: ['"Courier New"', "Courier", "monospace"],
-        mono: ['"Courier New"', "Courier", "monospace"],
-        hand: ['"Architects Daughter"', '"Comic Sans MS"', "cursive"],
+        // Storybook display face for the name, headings and the
+        // oversized painted numerals.
+        display: ['"Baloo 2"', '"Trebuchet MS"', "system-ui", "sans-serif"],
+        // Friendly, readable body sans with rounded terminals.
+        sans: ["Nunito", "system-ui", "-apple-system", "sans-serif"],
+        // `font-mono` is aliased to the body face: nothing on this
+        // page is code, and a monospace run would break the printed
+        // picture-book voice.
+        mono: ["Nunito", "system-ui", "sans-serif"],
       },
       colors: {
-        // `<alpha-value>` is what makes text-ink/70 and border-ink/20 work.
-        page: "hsl(var(--page-hsl) / <alpha-value>)",
-        ink: "hsl(var(--ink-hsl) / <alpha-value>)",
-        sky: "hsl(var(--sky-hsl) / <alpha-value>)",
-        primary: {
-          DEFAULT: "#1e3a8a",
-          light: "#96cfff",
-        },
-        secondary: {
-          DEFAULT: "#374151",
-          light: "#4b5563",
-        },
+        // ── the press ──
+        stock: "var(--stock)",
+        ink1: "var(--ink-1-p)",
+        ink2: "var(--ink-2-p)",
+        ink3: "var(--ink-3-p)",
+        // ── overprints ──
+        op12: "var(--op-12)",
+        op23: "var(--op-23)",
+        op13: "var(--op-13)",
+        op123: "var(--op-123)",
+        // ── type roles ──
+        strong: "var(--text-strong)",
+        body: "var(--text-body)",
+        soft: "var(--text-soft)",
+        label: "var(--text-label)",
+        accent: "var(--text-accent)",
+        // ── edges ──
+        rule: "var(--rule)",
+        "rule-soft": "var(--rule-soft)",
       },
       borderRadius: {
-        card: "1rem",
+        // Hand-cut shapes. Nothing is a rounded rect; each corner
+        // is a different radius on each axis, so the silhouette
+        // reads as scissors-and-paper rather than border-radius.
+        "cut-a": "14px 28px 18px 24px / 22px 16px 26px 18px",
+        "cut-b": "26px 16px 30px 14px / 16px 28px 18px 24px",
+        "cut-c": "18px 24px 14px 30px / 28px 18px 22px 16px",
+        "cut-d": "30px 14px 22px 20px / 18px 26px 16px 28px",
+        "cut-chip": "9px 14px 8px 13px / 13px 8px 14px 9px",
+        blob: "62% 38% 55% 45% / 45% 58% 42% 55%",
       },
-      boxShadow: {
-        // Hard, zero-blur offsets — the signature of the style.
-        hard: "0 4px 0 var(--shadow-color)",
-        "hard-sm": "0 2px 0 var(--shadow-color)",
-        "hard-none": "0 0 0 var(--shadow-color)",
+      maxWidth: {
+        // Body copy ceiling from the brief.
+        copy: "68ch",
       },
-      borderWidth: {
-        3: "3px",
+      lineHeight: {
+        copy: "1.65",
+      },
+      letterSpacing: {
+        // Small printed labels.
+        label: "0.18em",
       },
       keyframes: {
-        "rise-in": {
-          from: { opacity: "0", transform: "translateY(20px)" },
-          to: { opacity: "1", transform: "translateY(0)" },
+        // One pass through the drum: the ink lands, slightly out of
+        // register, and settles. No easing curve theatre.
+        "ink-pass": {
+          from: { opacity: "0", transform: "translate3d(-3px, 4px, 0)" },
+          to: { opacity: "1", transform: "translate3d(0, 0, 0)" },
         },
       },
       animation: {
-        "rise-in": "rise-in 0.5s ease-out both",
+        "ink-pass": "ink-pass 260ms steps(4, end) both",
       },
     },
   },

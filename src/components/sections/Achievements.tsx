@@ -1,41 +1,61 @@
 // ============================================================
-// Achievements — card grid with a mono category tag.
+// Achievements — the highlights spread.
+//
+// Hand-cut shapes with the category printed as a small letterspaced
+// label in one ink, and a star or signal spot illustration.
 // ============================================================
 import { achievements } from "../../data/resumeData";
 import SectionHeader from "../ui/SectionHeader";
-import Reveal from "../ui/Reveal";
-import SketchCard from "../ui/SketchCard";
-import { Icon } from "../ui/IconMap";
+import { Halftone, InkReveal, InkShape, SpotIllustration } from "../ink";
+import type { SpotName } from "../ink";
+import { hashSeed } from "../../lib/press";
+
+const SPOTS: SpotName[] = ["star", "signal", "cloud"];
 
 export default function Achievements() {
   return (
-    <section id="achievements" className="section">
-      <SectionHeader
-        title="Highlights"
-        subtitle="Measured outcomes from professional work, plus the projects that stretched the most."
+    <section id="achievements" className="section plate-group">
+      <Halftone
+        ink={1}
+        pitch="coarse"
+        className="right-[-8%] top-[22%] h-64 w-[42%] rounded-blob"
       />
 
-      <div className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {achievements.map((item, i) => (
-          <Reveal key={item.title} delay={i * 0.05} className="h-full">
-            <SketchCard seed={item.title} className="flex h-full flex-col p-5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="flex h-10 w-10 items-center justify-center sketch-badge border-2 border-ink bg-page text-ink dark:text-white">
-                  <Icon iconKey={item.iconKey} className="h-4 w-4" />
-                </span>
-                <span className="font-mono text-[10px] uppercase tracking-widest text-ink/60 dark:text-white/60">
-                  {item.category}
-                </span>
-              </div>
-              <h3 className="mt-4 font-mono text-sm leading-snug text-ink dark:text-white">
-                {item.title}
-              </h3>
-              <p className="mt-2 font-mono text-xs leading-relaxed text-ink/80 dark:text-white/80">
-                {item.description}
-              </p>
-            </SketchCard>
-          </Reveal>
-        ))}
+      <div className="above-plate">
+        <SectionHeader
+          kicker="chapter six"
+          title="Highlights"
+          subtitle="Measured outcomes from professional work, plus the projects that stretched the most."
+          spot="star"
+        />
+
+        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {achievements.map((item, i) => (
+            <li key={item.title} className="h-full">
+              <InkReveal layer={i % 3} className="h-full">
+                <InkShape
+                  seed={item.title}
+                  ink={((i % 3) + 1) as 1 | 2 | 3}
+                  edgeInk={(((i + 2) % 3) + 1) as 1 | 2 | 3}
+                  pitch="fine"
+                  interactive
+                  className="flex h-full flex-col p-6"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <SpotIllustration
+                      name={SPOTS[hashSeed(item.title) % SPOTS.length]}
+                      className="h-12 w-12"
+                    />
+                    <span className="label-cap pt-1 text-right">{item.category}</span>
+                  </div>
+
+                  <h3 className="mt-5 text-lg leading-snug">{item.title}</h3>
+                  <p className="copy mt-2.5 text-sm">{item.description}</p>
+                </InkShape>
+              </InkReveal>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
