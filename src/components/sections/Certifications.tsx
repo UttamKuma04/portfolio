@@ -1,66 +1,47 @@
 // ============================================================
-// Certifications — a sheet of stamps.
-//
-// Each credential is a hand-cut shape with the seal illustration
-// and the year set as a small painted numeral. The grid cycles
-// through the three drums so a row is never one colour.
+// Credentials: a two-column table. Year in mono and tabular so
+// the column aligns, then the credential and its issuer.
 // ============================================================
 import { certifications } from "../../data/resumeData";
-import SectionHeader from "../ui/SectionHeader";
-import { Halftone, InkReveal, InkShape, SpotIllustration } from "../ink";
+import { SectionLabel } from "../docs";
 
 export default function Certifications() {
+  // Most recent first; the year is the only ordering signal here.
+  const rows = [...certifications].sort((a, b) => b.year.localeCompare(a.year));
+
   return (
-    <section id="certifications" className="section plate-group">
-      <Halftone
-        ink={2}
-        pitch="coarse"
-        className="left-[-10%] bottom-[10%] h-72 w-[46%] rounded-blob"
-      />
+    <section id="certifications" className="section">
+      <SectionLabel>05 / Credentials</SectionLabel>
+      <h2 className="mt-4 text-24">Credentials</h2>
 
-      <div className="above-plate">
-        <SectionHeader
-          kicker="chapter five"
-          title="Credentials"
-          subtitle="Verified coursework across Python, Django, cloud and containers."
-          spot="stamp"
-        />
+      <p className="prose mt-6 text-16">
+        Completed coursework in Python, Django, AWS and containers.
+      </p>
 
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {certifications.map((cert, i) => (
-            <li key={cert.title} className="h-full">
-              <InkReveal layer={i % 3} className="h-full">
-                <InkShape
-                  seed={cert.title}
-                  ink={((i % 3) + 1) as 1 | 2 | 3}
-                  edgeInk={(((i + 1) % 3) + 1) as 1 | 2 | 3}
-                  pitch="fine"
-                  interactive
-                  uneven
-                  className="flex h-full flex-col p-6"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <SpotIllustration name="stamp" className="h-12 w-12" />
-                    <span
-                      className="font-display text-2xl font-extrabold leading-none text-op13"
-                      aria-hidden="true"
-                    >
-                      {cert.year}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-5 text-lg leading-snug">{cert.title}</h3>
-                  <p className="mt-2 text-sm text-soft">{cert.issuer}</p>
-                  {/* The year is decorative above; it still has to be
-                      readable by a screen reader, so it is announced
-                      here once, out of sight. */}
-                  <span className="sr-only">Issued {cert.year}</span>
-                </InkShape>
-              </InkReveal>
-            </li>
+      <table className="data-table table-stack mt-12">
+        <caption className="sr-only">Certifications, most recent first</caption>
+        <thead>
+          <tr>
+            <th scope="col" className="sm:w-[6rem]">Year</th>
+            <th scope="col">Credential</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((cert) => (
+            <tr key={cert.title}>
+              <th scope="row" data-label="Year" className="align-top">
+                <span className="block font-mono text-13 font-normal tnum text-ink-secondary">
+                  {cert.year}
+                </span>
+              </th>
+              <td data-label="Credential">
+                <p className="text-16 text-ink-strong">{cert.title}</p>
+                <p className="mt-1 text-14 text-ink-muted">{cert.issuer}</p>
+              </td>
+            </tr>
           ))}
-        </ul>
-      </div>
+        </tbody>
+      </table>
     </section>
   );
 }

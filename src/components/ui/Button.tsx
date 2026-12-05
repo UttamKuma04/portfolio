@@ -1,27 +1,15 @@
 // ============================================================
-// Button — two ink plates, one slightly out of register.
+// Button: hairline edge, no fill, no shadow, no lift.
 //
-// The element's own background is the UNDER-plate, painted in the
-// overprint colour the two inks would actually make on press. The
-// `__fill` span is the TOP plate, offset 2px, and the label rides
-// on the top plate. Hover sends the top plate across to the other
-// side of the register; press snaps the two into alignment.
-//
-// Why the extra spans instead of a pseudo-element: paint order.
-// A z-index:-1 ::before cannot get behind its own parent's
-// background once the parent is a stacking context (and the tilt
-// transform makes it one), so the plate would land on top of the
-// fill and change the label's ground out from under the contrast
-// check. Three real nodes make the stacking order explicit.
+// One filled variant (`primary`) for the single primary action
+// per view, which is the only place a button carries the accent.
+// Hover is a 120ms colour change and nothing else moves.
 // ============================================================
 import type { ReactNode } from "react";
-import { tilt } from "../../lib/press";
 
 interface ButtonProps {
   children: ReactNode;
-  /** `ink` is the one primary action per view: a solid pink plate. */
-  variant?: "outline" | "solid" | "ink";
-  size?: "sm" | "md";
+  variant?: "default" | "primary";
   href?: string;
   type?: "button" | "submit";
   onClick?: () => void;
@@ -30,15 +18,13 @@ interface ButtonProps {
   target?: string;
   rel?: string;
   disabled?: boolean;
-  /** Stable string; decides this button's tilt so no two match. */
-  seed?: string;
+  "aria-pressed"?: boolean;
   "aria-label"?: string;
 }
 
 export default function Button({
   children,
-  variant = "outline",
-  size = "md",
+  variant = "default",
   href,
   type = "button",
   onClick,
@@ -47,43 +33,23 @@ export default function Button({
   target,
   rel,
   disabled,
-  seed,
   ...rest
 }: ButtonProps) {
-  const classes = [
-    "press-btn",
-    // "solid" is kept as an alias so older call sites still land on
-    // the inked primary rather than silently falling back to outline.
-    variant === "solid" || variant === "ink" ? "press-btn-ink" : "",
-    size === "sm" ? "press-btn-sm" : "",
-    className,
-  ]
+  const classes = ["btn", variant === "primary" ? "btn-primary" : "", className]
     .filter(Boolean)
     .join(" ");
-
-  const style = {
-    ["--btn-tilt" as string]: `${tilt(seed ?? String(children))}deg`,
-  };
-
-  const inner = (
-    <>
-      <span aria-hidden="true" className="press-btn__fill" />
-      <span className="press-btn__label">{children}</span>
-    </>
-  );
 
   if (href) {
     return (
       <a
         href={href}
         className={classes}
-        style={style}
         download={download}
         target={target}
         rel={rel}
         {...rest}
       >
-        {inner}
+        {children}
       </a>
     );
   }
@@ -94,10 +60,9 @@ export default function Button({
       onClick={onClick}
       disabled={disabled}
       className={classes}
-      style={style}
       {...rest}
     >
-      {inner}
+      {children}
     </button>
   );
 }

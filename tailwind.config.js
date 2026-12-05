@@ -1,87 +1,139 @@
 /** @type {import('tailwindcss').Config} */
 
 // ============================================================
-// Tailwind is a thin naming layer over src/styles/ink.css.
-// Every colour here resolves to an ink token — there are no hex
-// literals in this file on purpose, so re-inking the site is a
-// one-file change.
+// Tailwind is a naming layer over src/styles/theme.css. There is
+// not one hex literal in this file by design — re-theming is a
+// one-file edit.
 //
-// NOTE ON ALPHA: these colours are `var()` references, so Tailwind
-// cannot split an alpha channel out of them and `text-ink2/70`
-// emits nothing. That is deliberate and matches the press: a
-// lighter value of an ink is a HALFTONE of that ink (see the
-// `bg-ht-*` utilities in index.css), never the ink faded out.
+// The type scale, spacing scale and radii are REPLACED rather
+// than extended. That is deliberate: Tailwind's defaults offer
+// ~30 font sizes and a radius up to 24px, and this design permits
+// eight sizes and a 6px ceiling. Leaving the defaults in place
+// would make `text-3xl` or `rounded-2xl` silently available and
+// the strict scale would last about a week.
+//
+// NOTE ON ALPHA: colours are `var()` references, so Tailwind
+// cannot split an alpha channel out of them — `text-muted/70`
+// emits nothing. Use the hairline tokens for translucent ink.
 // ============================================================
 export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   darkMode: "class",
   theme: {
     extend: {
-      fontFamily: {
-        // Storybook display face for the name, headings and the
-        // oversized painted numerals.
-        display: ['"Baloo 2"', '"Trebuchet MS"', "system-ui", "sans-serif"],
-        // Friendly, readable body sans with rounded terminals.
-        sans: ["Nunito", "system-ui", "-apple-system", "sans-serif"],
-        // `font-mono` is aliased to the body face: nothing on this
-        // page is code, and a monospace run would break the printed
-        // picture-book voice.
-        mono: ["Nunito", "system-ui", "sans-serif"],
-      },
       colors: {
-        // ── the press ──
-        stock: "var(--stock)",
-        ink1: "var(--ink-1-p)",
-        ink2: "var(--ink-2-p)",
-        ink3: "var(--ink-3-p)",
-        // ── overprints ──
-        op12: "var(--op-12)",
-        op23: "var(--op-23)",
-        op13: "var(--op-13)",
-        op123: "var(--op-123)",
-        // ── type roles ──
-        strong: "var(--text-strong)",
-        body: "var(--text-body)",
-        soft: "var(--text-soft)",
-        label: "var(--text-label)",
-        accent: "var(--text-accent)",
-        // ── edges ──
-        rule: "var(--rule)",
-        "rule-soft": "var(--rule-soft)",
-      },
-      borderRadius: {
-        // Hand-cut shapes. Nothing is a rounded rect; each corner
-        // is a different radius on each axis, so the silhouette
-        // reads as scissors-and-paper rather than border-radius.
-        "cut-a": "14px 28px 18px 24px / 22px 16px 26px 18px",
-        "cut-b": "26px 16px 30px 14px / 16px 28px 18px 24px",
-        "cut-c": "18px 24px 14px 30px / 28px 18px 22px 16px",
-        "cut-d": "30px 14px 22px 20px / 18px 26px 16px 28px",
-        "cut-chip": "9px 14px 8px 13px / 13px 8px 14px 9px",
-        blob: "62% 38% 55% 45% / 45% 58% 42% 55%",
-      },
-      maxWidth: {
-        // Body copy ceiling from the brief.
-        copy: "68ch",
-      },
-      lineHeight: {
-        copy: "1.65",
-      },
-      letterSpacing: {
-        // Small printed labels.
-        label: "0.18em",
-      },
-      keyframes: {
-        // One pass through the drum: the ink lands, slightly out of
-        // register, and settles. No easing curve theatre.
-        "ink-pass": {
-          from: { opacity: "0", transform: "translate3d(-3px, 4px, 0)" },
-          to: { opacity: "1", transform: "translate3d(0, 0, 0)" },
+        surface: {
+          DEFAULT: "var(--surface)",
+          raised: "var(--surface-raised)",
+          inset: "var(--surface-inset)",
+        },
+        ink: {
+          DEFAULT: "var(--text)",
+          strong: "var(--text-strong)",
+          secondary: "var(--text-secondary)",
+          muted: "var(--text-muted)",
+        },
+        accent: {
+          DEFAULT: "var(--accent)",
+          strong: "var(--accent-strong)",
+          quiet: "var(--accent-quiet)",
+        },
+        status: {
+          ok: "var(--status-ok)",
+          warn: "var(--status-warn)",
+          down: "var(--status-down)",
+        },
+        hairline: {
+          DEFAULT: "var(--hairline)",
+          strong: "var(--hairline-strong)",
+          faint: "var(--hairline-faint)",
         },
       },
-      animation: {
-        "ink-pass": "ink-pass 260ms steps(4, end) both",
+      borderColor: {
+        DEFAULT: "var(--hairline)",
       },
+    },
+
+    // ── replaced, not extended ──
+    fontFamily: {
+      sans: "var(--font-sans)",
+      mono: "var(--font-mono)",
+    },
+
+    fontSize: {
+      12: ["var(--fs-12)", { lineHeight: "var(--lh-snug)" }],
+      13: ["var(--fs-13)", { lineHeight: "var(--lh-snug)" }],
+      14: ["var(--fs-14)", { lineHeight: "var(--lh-body)" }],
+      16: ["var(--fs-16)", { lineHeight: "var(--lh-body)" }],
+      20: ["var(--fs-20)", { lineHeight: "var(--lh-tight)" }],
+      24: ["var(--fs-24)", { lineHeight: "var(--lh-tight)" }],
+      32: ["var(--fs-32)", { lineHeight: "var(--lh-tight)" }],
+      44: ["var(--fs-44)", { lineHeight: "var(--lh-tight)" }],
+    },
+
+    fontWeight: {
+      normal: "var(--weight-normal)",
+      medium: "var(--weight-medium)",
+      semi: "var(--weight-semi)",
+    },
+
+    // Nothing heavier than 600 exists, so there is no `bold`.
+    letterSpacing: {
+      tight: "var(--tracking-tight)",
+      normal: "0",
+      label: "var(--tracking-label)",
+    },
+
+    lineHeight: {
+      tight: "var(--lh-tight)",
+      snug: "var(--lh-snug)",
+      body: "var(--lh-body)",
+    },
+
+    borderRadius: {
+      none: "0",
+      2: "var(--r-2)",
+      4: "var(--r-4)",
+      6: "var(--r-6)",
+      full: "9999px", // status dots only
+    },
+
+    // No elevation anywhere. Separation is hairlines and space.
+    boxShadow: {
+      none: "none",
+    },
+
+    spacing: {
+      0: "0",
+      px: "1px",
+      1: "var(--sp-1)",
+      2: "var(--sp-2)",
+      3: "var(--sp-3)",
+      4: "var(--sp-4)",
+      6: "var(--sp-6)",
+      8: "var(--sp-8)",
+      12: "var(--sp-12)",
+      16: "var(--sp-16)",
+      20: "var(--sp-20)",
+      30: "var(--sp-30)",
+      sidebar: "var(--sidebar-w)",
+      topbar: "var(--topbar-h)",
+    },
+
+    maxWidth: {
+      measure: "var(--measure)",
+      "measure-wide": "var(--measure-wide)",
+      content: "56rem", // 896px — the single content column
+      full: "100%",
+      none: "none",
+    },
+
+    transitionDuration: {
+      DEFAULT: "var(--t-hover)",
+      hover: "var(--t-hover)",
+    },
+    transitionTimingFunction: {
+      DEFAULT: "var(--ease)",
     },
   },
   plugins: [],

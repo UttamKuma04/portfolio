@@ -1,41 +1,30 @@
 // ============================================================
-// BackToTop — a small stamped plate in the corner.
+// BackToTop: a hairline button, bottom right, mobile only.
 //
-// The entrance stays on an outer wrapper and the register nudge on
-// the inner button, so the two transforms never fight: a single
-// element carrying both would have framer-motion's inline
-// transform overwrite the CSS hover offset on every frame.
+// Hidden on desktop: the sticky sidebar already puts every
+// section one click away, so on a wide viewport this would be a
+// control that duplicates an existing one. On mobile the nav is
+// collapsed behind a toggle, so it earns its place.
+//
+// No entrance animation. It is simply present once you are far
+// enough down the page.
 // ============================================================
-import { AnimatePresence, motion } from "framer-motion";
 import { FiArrowUp } from "react-icons/fi";
 import { useScrollToTop } from "../../hooks/useScrollToTop";
 
 export default function BackToTop() {
   const { visible, scrollToTop } = useScrollToTop();
 
+  if (!visible) return null;
+
   return (
-    <AnimatePresence>
-      {visible && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.12 }}
-          className="fixed bottom-6 right-6 z-50"
-        >
-          <button
-            type="button"
-            onClick={scrollToTop}
-            className="press-btn press-btn-ink"
-            aria-label="Back to top"
-          >
-            <span aria-hidden="true" className="press-btn__fill" />
-            <span className="press-btn__label !px-3.5 !py-3.5">
-              <FiArrowUp className="h-4 w-4" />
-            </span>
-          </button>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <button
+      type="button"
+      onClick={scrollToTop}
+      className="btn fixed bottom-4 right-4 z-40 !px-3 lg:hidden"
+      aria-label="Back to top"
+    >
+      <FiArrowUp className="h-4 w-4" aria-hidden="true" />
+    </button>
   );
 }

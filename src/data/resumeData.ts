@@ -1,12 +1,12 @@
 // ============================================================
-// Resume Data — Uttam Kumar
+// Resume Data, Uttam Kumar
 // All portfolio content extracted directly from the resume
 // ============================================================
 
 export const personalInfo = {
   name: "Uttam Kumar",
-  headline: "Backend Engineer & Python Developer",
-  // Cycled by the hero headline. Add or reorder freely — the headline
+  headline: "Backend Engineer, Python Developer",
+  // Cycled by the hero headline. Add or reorder freely. The headline
   // reserves width from the longest entry, so nothing shifts.
   roles: ["Backend Engineer", "Software Developer", "Django Developer"],
   taglines: [
@@ -19,7 +19,7 @@ export const personalInfo = {
     "AI/ML Enthusiast",
   ],
   summary:
-    "Software Developer specializing in Python, Django, and scalable backend systems with experience building production-grade APIs, AI-integrated services, and secure authentication infrastructure. Hands-on with Docker, AWS, Celery/Redis, and CI/CD workflows. Passionate about high-velocity shipping, system reliability, and applying AI tooling in real-world architectures.",
+    "I write Python and Django backends. Most of my work is REST APIs, authentication, and services that call AI models. I use Docker, AWS, Celery with Redis, and CI/CD workflows day to day. What I pay attention to is how a system behaves under real traffic: query counts, retry paths, and which part gives out first.",
   phone: "+91 9065880852",
   email: "Uttamraj5050@gmail.com",
   location: "New Delhi, India",
@@ -34,7 +34,7 @@ export const education = [
     institution: "Guru Gobind Singh Indraprastha University",
     location: "New Delhi, India",
     degree: "B.Tech in Computer Science and Engineering (IoT)",
-    period: "2023 – 2027",
+    period: "2023-2027",
     cgpa: "Expected 2027",
     // icon key resolved in component via iconMap
     iconKey: "graduation",
@@ -110,28 +110,28 @@ export const skills = {
 export const experience = [
   {
     company: "CreditXchange.AI",
-    role: "Backend Developer | AI Systems | Secure Infrastructure",
+    role: "Backend Developer, AI Systems, Secure Infrastructure",
     location: "New Delhi, India",
-    period: "July 2025 – October 2025",
+    period: "July 2025 - October 2025",
     type: "Full-time",
     iconKey: "trending-up",
     responsibilities: [
-      "Architected scalable backend systems and APIs for algorithmic trading workflows, reducing trade execution latency by 15%.",
-      "Engineered asynchronous ETL and data-processing pipelines using Python and Pandas, improving throughput by 30%.",
-      "Integrated AWS S3 cloud storage and streamlined backend workflows for secure analytics reporting and data accessibility.",
-      "Enhanced backend performance using caching and database query refinements for high-volume financial data processing.",
+      "Built and reworked the backend APIs behind algorithmic trading workflows, which brought trade execution latency down 15%.",
+      "Rebuilt the ETL and data-processing pipelines in Python and Pandas to run asynchronously. Throughput went up 30%.",
+      "Moved analytics storage onto AWS S3 and reworked the reporting flow, so the data was easier to reach and still access-controlled.",
+      "Added caching and rewrote the slower database queries, which is what let the high-volume financial data processing keep up.",
     ],
   },
   {
     company: "Growth for Impact",
     role: "Backend Developer and Data Tech Intern",
     location: "Remote",
-    period: "January 2026 – May 2026",
+    period: "January 2026 - May 2026",
     type: "Internship",
     iconKey: "leaf",
     responsibilities: [
-      "Spearheaded scalable Python-based data ingestion and enrichment pipelines to process and organize datasets from 10,000+ companies, ensuring accurate and efficient data flow for a live job platform.",
-      "Built and maintained real-time backend notification services with SMTP-based workflows to deliver scheduled and targeted job alerts with enhanced reliability and response performance.",
+      "Built the Python pipelines that ingest and enrich datasets from 10,000+ companies, then organise them for a live job platform. Keeping that feed accurate and keeping it moving were the two things the platform depended on.",
+      "Built and maintained the notification service that sends job alerts over SMTP, both scheduled and targeted. Most of the work after launch went into reliability and response time.",
     ],
   },
 ];
@@ -141,12 +141,12 @@ export const projects = [
     title: "PingBEAT",
     subtitle: "Uptime & API Monitoring",
     description:
-      "Monitors websites and APIs end to end: SSL certificate tracking, incident records, scheduled maintenance windows, evidence export and alert routing through the channels a team already uses. Running in production.",
+      "Checks whether websites and APIs are up, and says when they are not. Tracks SSL certificate expiry, records each incident, handles maintenance windows, exports evidence, and sends alerts to channels a team already uses. Running in production.",
     technologies: ["JavaScript", "Django", "PostgreSQL"],
     features: [
-      "SSL certificate tracking with expiry warnings",
-      "Incident records and scheduled maintenance windows",
-      "Evidence export and multi-channel alert routing",
+      "Warns before an SSL certificate expires",
+      "Incident history and planned maintenance windows",
+      "Exports evidence and sends alerts to existing channels",
     ],
     github: "https://github.com/UttamKuma04/pingbeat",
     liveDemo: "https://pingbeat.in",
@@ -157,7 +157,7 @@ export const projects = [
     title: "InsightHub",
     subtitle: "ESG Data Review Platform",
     description:
-      "An ESG data review platform: CSV ingestion with per-record validation, an approve/reject workflow for reviewers, dashboard metrics and a full audit trail of every decision.",
+      "A review tool for ESG data. Reviewers upload a CSV, every record is validated on the way in, then they approve or reject each one. The dashboard shows counts, and every decision hits an audit trail.",
     technologies: [
       "Django REST Framework",
       "React.js",
@@ -166,9 +166,9 @@ export const projects = [
       "JWT",
     ],
     features: [
-      "CSV ingestion with per-record validation",
-      "Approve / reject reviewer workflow",
-      "Dashboard metrics backed by audit logs",
+      "Validates every record in an uploaded CSV",
+      "Reviewers approve or reject each record",
+      "Dashboard counts backed by an audit log",
     ],
     github: "https://github.com/UttamKuma04/InsightHub",
     liveDemo: "https://insight-hub-iota-two.vercel.app",
@@ -179,7 +179,7 @@ export const projects = [
     title: "UWCPL CRM",
     subtitle: "Sales & Operations CRM",
     description:
-      "Sales and operations CRM for a water-treatment chemicals company — quotations, a central price master and routing rules, plus the shared backend that powers the field team's mobile app.",
+      "Sales and operations CRM for a water-treatment chemicals company. Builds quotations off a central price master, routes work by rule between sales and operations, and serves the field team's mobile app.",
     technologies: [
       "Django",
       "Django REST Framework",
@@ -189,9 +189,9 @@ export const projects = [
       "AWS EC2",
     ],
     features: [
-      "Quotation builder backed by a central price master",
-      "Rule-based routing across sales and operations",
-      "Shared API backend for the field mobile app",
+      "Quotations built off a central price master",
+      "Routes work between sales and operations by rule",
+      "Same API backend serves the field mobile app",
     ],
     github: "https://github.com/UttamKuma04/uwcpl_crm",
     liveDemo: "#",
@@ -202,12 +202,12 @@ export const projects = [
     title: "VigilEye",
     subtitle: "Online Exam Proctoring",
     description:
-      "Exam proctoring platform with live candidate monitoring, severity-scored incidents and a reviewable evidence timeline, so every flag can be audited after the fact rather than taken on trust.",
+      "Exam proctoring. Watches candidates during a sitting, scores each incident by severity, and keeps an evidence timeline you can scroll back through. Every flag can be checked afterwards instead of taken on trust.",
     technologies: ["Django", "JavaScript", "Docker"],
     features: [
-      "Live candidate monitoring during exams",
-      "Severity-scored incident detection",
-      "Reviewable evidence timeline per session",
+      "Watches candidates live during a sitting",
+      "Scores each incident by severity",
+      "Evidence timeline you can replay per session",
     ],
     github: "https://github.com/UttamKuma04/VigilEye",
     liveDemo: "https://d1g00uqevud8qh.cloudfront.net/",
@@ -218,7 +218,7 @@ export const projects = [
     title: "PharmaCare",
     subtitle: "Online Pharmacy & Medical Assistant",
     description:
-      "An online pharmacy and medical assistant: medicine catalogue, cart and checkout, prescription matching driven by OCR, and an AI chat assistant. Dockerised with CI and Kubernetes manifests.",
+      "An online pharmacy with a medical assistant. Catalogue, cart and checkout. Prescriptions are read with OCR and matched to products, and an AI assistant answers questions. Dockerised, with CI and Kubernetes manifests.",
     technologies: [
       "Django",
       "Django REST Framework",
@@ -227,9 +227,9 @@ export const projects = [
       "Kubernetes",
     ],
     features: [
-      "Catalogue, cart and checkout flow",
-      "Prescription matching powered by OCR",
-      "AI chat assistant built on LLM APIs",
+      "Medicine catalogue, cart and checkout",
+      "Matches prescriptions read by OCR",
+      "Chat assistant running on LLM APIs",
     ],
     github: "https://github.com/UttamKuma04/Pharmacare",
     liveDemo: "https://pharamcare.shop/",
@@ -240,12 +240,12 @@ export const projects = [
     title: "backend-aforron",
     subtitle: "Commerce Backend",
     description:
-      "A commerce backend built for throughput: inventory management, product search, caching and rate limiting, with order processing moved off the request path onto a task queue.",
+      "A commerce backend. Handles inventory and product search, caches what it can, rate-limits callers, and runs order processing on a Celery queue instead of inside the request.",
     technologies: ["Django", "Django REST Framework", "Redis", "Celery"],
     features: [
-      "Inventory management and product search",
-      "Redis caching with request rate limiting",
-      "Asynchronous order processing via Celery",
+      "Inventory tracking and product search",
+      "Redis caching and per-caller rate limits",
+      "Order processing moved onto a Celery queue",
     ],
     github: "https://github.com/UttamKuma04/backend-aforron",
     liveDemo: "#",
@@ -285,42 +285,42 @@ export const achievements = [
   {
     title: "Algorithmic Trading Latency Optimization",
     description:
-      "Reduced trade execution latency by 15% at CreditXchange.AI through scalable API architecture.",
+      "Cut trade execution latency 15% at CreditXchange.AI by reworking how the trading APIs were put together.",
     iconKey: "award",
     category: "Professional",
   },
   {
     title: "ETL Pipeline Throughput",
     description:
-      "Improved data processing throughput by 30% using asynchronous Python/Pandas ETL pipelines.",
+      "Raised data processing throughput 30% by making the Python and Pandas ETL pipelines asynchronous.",
     iconKey: "zap",
     category: "Professional",
   },
   {
     title: "Large-Scale Data Engineering",
     description:
-      "Built data ingestion pipelines for 10,000+ company datasets at Growth for Impact.",
+      "Built the ingestion pipelines for 10,000+ company datasets at Growth for Impact.",
     iconKey: "bar-chart",
     category: "Professional",
   },
   {
     title: "AI Healthcare Innovation",
     description:
-      "Developed PharmaCare — an AI-powered platform improving medicine access in Tier-2/3 regions with OCR + LLM.",
+      "Built PharmaCare from the ground up: OCR and LLM APIs put medicine ordering within reach in Tier-2 and Tier-3 regions.",
     iconKey: "cpu",
     category: "Project",
   },
   {
     title: "Full-Stack APM Platform",
     description:
-      "Built PingBEAT from scratch — a fully containerized uptime monitoring & APM platform.",
+      "Built PingBEAT from the ground up. It is a containerized uptime monitoring and APM platform.",
     iconKey: "rocket",
     category: "Project",
   },
   {
     title: "Open Source Contributor",
     description:
-      "Active on GitHub with production-grade repositories and contributions to backend tooling.",
+      "Active on GitHub, both with my own repositories and with contributions to backend tooling.",
     iconKey: "github",
     category: "Community",
   },

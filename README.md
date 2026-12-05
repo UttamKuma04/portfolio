@@ -1,34 +1,40 @@
 # Uttam Kumar — Portfolio
 
-A backend-engineer portfolio built with **React + Vite + TypeScript + Tailwind CSS**,
-designed as a picture book printed on a Risograph: three spot inks on cream
-newsprint, flat gouache shapes, halftone shading, and registration that is
-deliberately a pixel or two off.
+A backend-engineer portfolio built with **React + Vite + TypeScript + Tailwind
+CSS**, designed as technical documentation: precise, quiet, information-dense.
+One accent colour, a strict eight-step type scale, hairline rules instead of
+borders, and no decoration that is not carrying information.
 
-The design system is documented in **[INK-SYSTEM.md](./INK-SYSTEM.md)** — read that
-before changing any colour.
+The design system is documented in **[THEME.md](./THEME.md)** — read that before
+changing any colour or size.
 
 ## Design
 
-- **Three spot inks + stock, and nothing else.** Fluorescent pink, medium blue,
-  yellow, on cream newsprint. Every other colour is a measured product of those
-  inks overprinting (`mix-blend-mode: multiply`).
-- **No gradients anywhere.** All fills are flat. Lighter values are halftone dot
-  screens of a full-strength ink, never the ink at reduced alpha.
-- **Dark mode is a different stock, not an inversion.** Black newsprint, the same
-  three inks pushed brighter and knocked back to 85% drum coverage. Crossing inks
-  switch from `multiply` to `screen`, because light ink on a black ground adds.
-- **Hand-cut shapes.** Irregular border radii and seeded organic SVG paths; nothing
-  sits on a perfect grid, and nothing is a rounded-rect card.
-- **Printed motion.** Hover re-registers plates by a pixel; scroll reveals one ink
-  layer per 80ms drum pass. No parallax, no easing theatre. Fully disabled under
-  `prefers-reduced-motion`.
-- **WCAG AA in both themes**, verified by a script rather than by eye — see below.
+- **One accent, and it is load-bearing.** A restrained blue, used for links,
+  active nav state, metric values and focus rings. Nothing else gets colour.
+- **A true 10-step cool grey ramp.** Surfaces are near-white `#FCFCFD` and
+  near-black `#0C0D0E`, never pure. Both themes are first-class.
+- **Hairlines, not boxes.** 1px of ink at 8% opacity. No elevation anywhere —
+  `boxShadow` is reduced to `none` in the Tailwind config, so it is unreachable.
+- **A strict type scale.** 12/13/14/16/20/24/32/44 and nothing else; Tailwind's
+  default scales are *replaced*, not extended, so off-scale sizes do not
+  compile. Headings tighten to −0.02em and stop at weight 600.
+- **Mono is reserved.** JetBrains Mono for code, file paths, tech names, metric
+  values and 12px uppercase labels. Never for body copy.
+- **Near-zero motion.** 120ms hover colour changes, an active nav state that
+  tracks scroll, and nothing else. No `@keyframes` in the build, no entrance
+  animations, no scroll reveals, no parallax.
+- **Numbers are real or absent.** See the metric rule in THEME.md.
+- **WCAG AA in both themes**, verified by a script rather than by eye.
 
 ## Sections
 
-Hero · About · Tech Stack · Experience · Projects · Credentials · Highlights ·
-Resume · Contact
+Overview · About · Tech stack · Experience · Projects · Credentials ·
+Highlights · Resume · Contact
+
+A sticky left sidebar carries the section list on desktop (a docs table of
+contents, with the active item tracking scroll position) and collapses to a
+sticky top bar on mobile.
 
 ## Tech stack
 
@@ -36,16 +42,20 @@ Resume · Contact
 |---|---|
 | Framework | React 19 + Vite 8 |
 | Language | TypeScript |
-| Styling | Tailwind CSS v3 + vanilla CSS/SVG |
-| Display font | Baloo 2 |
-| Body font | Nunito |
+| Styling | Tailwind CSS v3 + CSS custom properties |
+| Body font | Inter (self-hosted, latin subset) |
+| Mono font | JetBrains Mono (self-hosted, latin subset) |
 | Icons | React Icons |
-| Scrolling | React Scroll |
+| Scroll spy | React Scroll |
 | Contact backend | AWS Lambda (Function URL) → SES |
 
-Scroll reveals and ink texture are vanilla CSS/SVG — no animation library is
-involved in the design system. `framer-motion` remains only for the mobile nav
-and back-to-top transitions.
+No animation library: `framer-motion` and `roughjs` were removed, since the
+design permits no animation beyond a 120ms hover transition. Runtime
+dependencies are four packages.
+
+Both fonts are self-hosted from `src/styles/fonts/` — five latin-subset woff2
+files, 120KB total, `font-display: swap`, same-origin. There is no Google Fonts
+request, so no third-party connection has to be set up before text can paint.
 
 ## Getting started
 
@@ -62,20 +72,20 @@ npm run dev          # http://localhost:5173
 | `npm run build` | Typecheck (`tsc -b`) then production build to `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | ESLint |
-| `npm run ink` | **The press proof.** Recomputes the whole palette from the three inks and the stock, prints the hexes to paste back into `src/styles/ink.css`, and exits non-zero if any text/ground pairing has dropped below WCAG AA. Run after changing any ink. |
+| `npm run contrast` | **The accessibility proof.** Resolves the token graph in `src/styles/theme.css`, checks every text/surface pairing the design uses against WCAG AA, and exits non-zero on a regression. Run after changing any colour. |
 
-## Changing the colours
+## Changing the accent
 
-Edit `--ink-1` / `--ink-2` / `--ink-3` / `--stock` in `src/styles/ink.css`, then:
+Set `--accent`, `--accent-strong` and `--accent-quiet` in both the `:root` and
+`.dark` blocks of `src/styles/theme.css`, then:
 
 ```bash
-npm run ink
+npm run contrast
 ```
 
-Those four values are the only ones you pick; everything else is derived. The
-script tells you what the new printed and overprint values are and whether the
-result is still accessible. See [INK-SYSTEM.md](./INK-SYSTEM.md) for what each
-token controls.
+Nothing else needs to change — links, active nav state, metric values and focus
+rings all read from those three tokens. See [THEME.md](./THEME.md) for what
+every token group controls.
 
 ## Content
 
@@ -87,21 +97,24 @@ projects, certifications, achievements, stats. The resume PDF goes in `public/`.
 ```
 src/
 ├── components/
-│   ├── ink/           # the design-system primitives (InkShape, Halftone,
-│   │                  #   Misregister, GrainOverlay, SpotIllustration, InkReveal)
-│   ├── layout/        # Navbar, Footer
+│   ├── docs/          # the design-system primitives (SectionLabel,
+│   │                  #   HairlineRule, MonoToken, MetricTile, StatusDot,
+│   │                  #   DefinitionTable, SidebarNav)
+│   ├── layout/        # Footer
 │   ├── sections/      # the nine page sections
-│   └── ui/            # Button, Badge, SectionHeader, ...
-├── lib/               # press.ts (seeded irregularity), halftone.ts, inkClass.ts
-├── styles/ink.css     # THE INK SYSTEM — the only file that names a colour
+│   └── ui/            # Button, ScrollProgress, BackToTop
+├── styles/
+│   ├── theme.css      # THE TOKEN FILE — the only file that names a value
+│   ├── fonts.css      # self-hosted @font-face declarations
+│   └── fonts/         # five latin-subset woff2 files
 ├── context/           # ThemeContext
-├── data/              # resumeData.ts
+├── data/              # resumeData.ts — all copy lives here
 ├── hooks/
-└── index.css          # printed-layer mechanics (no colours)
+└── index.css          # mechanics only; names no colour or size literal
 infra/
 └── contact-lambda/    # the SES-backed contact endpoint
 scripts/
-└── ink-check.mjs      # npm run ink
+└── contrast-check.mjs # npm run contrast
 ```
 
 ## Deployment (AWS)

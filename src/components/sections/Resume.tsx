@@ -1,17 +1,15 @@
 // ============================================================
-// Resume — the document, mounted on the page like a plate.
+// Resume: a hairline-bordered viewer with a mono toolbar.
 //
-// The feature-detect for inline PDF preview is unchanged: a HEAD
-// request confirms the file is really a PDF before an <object> is
-// mounted, so a 404 or an HTML error page does not render as a
-// broken grey box.
+// The feature-detect is unchanged: a HEAD request confirms the
+// file really is a PDF before an <object> is mounted, so a 404
+// or an HTML error page does not render as a broken grey box.
 // ============================================================
 import { useEffect, useState } from "react";
 import { FiDownload, FiExternalLink } from "react-icons/fi";
 import { personalInfo } from "../../data/resumeData";
-import SectionHeader from "../ui/SectionHeader";
 import Button from "../ui/Button";
-import { Halftone, InkReveal, InkShape, SpotIllustration } from "../ink";
+import { SectionLabel } from "../docs";
 
 export default function Resume() {
   const [canPreviewPdf, setCanPreviewPdf] = useState(false);
@@ -35,86 +33,59 @@ export default function Resume() {
     };
   }, []);
 
-  const fallback = (
+  const unavailable = (
     <div className="px-6 py-16 text-center">
-      <SpotIllustration name="page" className="mx-auto h-20 w-20" />
-      <p className="mt-5 font-display text-xl font-semibold text-strong">
+      <p className="text-14 text-ink-secondary">
         Inline preview is not available here.
       </p>
-      <p className="caption mx-auto mt-2">Use Open or Download above.</p>
+      <p className="mt-1 text-13 text-ink-muted">Use Open or Download above.</p>
     </div>
   );
 
   return (
-    <section id="resume" className="section plate-group">
-      <Halftone
-        ink={3}
-        pitch="coarse"
-        className="left-[-6%] top-[12%] h-64 w-[38%] rounded-blob"
-      />
+    <section id="resume" className="section">
+      <SectionLabel>07 / Resume</SectionLabel>
+      <h2 className="mt-4 text-24">Resume</h2>
 
-      <div className="above-plate">
-        <SectionHeader
-          kicker="chapter seven"
-          title="Resume"
-          subtitle="The full document, one page."
-          spot="page"
-        />
+      <p className="prose mt-6 text-16">The full document, one page.</p>
 
-        <InkReveal layer={0} className="mx-auto max-w-5xl">
-          <InkShape seed="resume-sheet" ink={2} edgeInk={1} pitch="fine" className="p-5 sm:p-7">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <SpotIllustration name="page" className="h-10 w-10" />
-                <span className="font-display text-lg font-semibold text-strong">
-                  uttam-kumar-resume.pdf
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-3">
-                <Button
-                  href={personalInfo.resumeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  size="sm"
-                  seed="open-resume"
-                >
-                  <FiExternalLink className="h-3.5 w-3.5" />
-                  Open
-                </Button>
-                <Button
-                  href={personalInfo.resumeUrl}
-                  download
-                  variant="ink"
-                  size="sm"
-                  seed="download-resume"
-                >
-                  <FiDownload className="h-3.5 w-3.5" />
-                  Download
-                </Button>
-              </div>
-            </div>
+      <div className="mt-12 overflow-hidden rounded-6 border">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
+          {/* A file path is exactly what mono is for. */}
+          <code className="font-mono text-13 text-ink-secondary">
+            uttam-kumar-resume.pdf
+          </code>
+          <div className="flex items-center gap-2">
+            <Button
+              href={personalInfo.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <FiExternalLink className="h-4 w-4" aria-hidden="true" />
+              Open
+            </Button>
+            <Button href={personalInfo.resumeUrl} download variant="primary">
+              <FiDownload className="h-4 w-4" aria-hidden="true" />
+              Download
+            </Button>
+          </div>
+        </div>
 
-            <div className="rule-dots mt-6" aria-hidden="true" />
-
-            <div className="mt-6">
-              {canPreviewPdf ? (
-                <>
-                  <object
-                    data={personalInfo.resumeUrl}
-                    type="application/pdf"
-                    width="100%"
-                    height="760"
-                    className="hidden rounded-cut-b bg-stock md:block"
-                    aria-label="Resume PDF preview"
-                  />
-                  <div className="md:hidden">{fallback}</div>
-                </>
-              ) : (
-                fallback
-              )}
-            </div>
-          </InkShape>
-        </InkReveal>
+        {canPreviewPdf ? (
+          <>
+            <object
+              data={personalInfo.resumeUrl}
+              type="application/pdf"
+              width="100%"
+              height="760"
+              className="hidden bg-surface-inset md:block"
+              aria-label="Resume PDF preview"
+            />
+            <div className="md:hidden">{unavailable}</div>
+          </>
+        ) : (
+          unavailable
+        )}
       </div>
     </section>
   );

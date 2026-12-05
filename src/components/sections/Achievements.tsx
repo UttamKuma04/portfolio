@@ -1,62 +1,55 @@
 // ============================================================
-// Achievements — the highlights spread.
+// Highlights: a definition table grouped by category.
 //
-// Hand-cut shapes with the category printed as a small letterspaced
-// label in one ink, and a star or signal spot illustration.
+// No metric strip here even though two of these lines contain
+// numbers (15%, 30%): those are the same figures already
+// reported in the Experience table, and repeating them as
+// instrument tiles would inflate three measurements into six.
+// They stay in prose, where they read as claims with context.
 // ============================================================
 import { achievements } from "../../data/resumeData";
-import SectionHeader from "../ui/SectionHeader";
-import { Halftone, InkReveal, InkShape, SpotIllustration } from "../ink";
-import type { SpotName } from "../ink";
-import { hashSeed } from "../../lib/press";
-
-const SPOTS: SpotName[] = ["star", "signal", "cloud"];
+import { DefinitionTable, SectionLabel } from "../docs";
+import type { DefinitionRow } from "../docs";
 
 export default function Achievements() {
+  // Group by category, preserving first-seen category order.
+  const order: string[] = [];
+  const grouped = new Map<string, typeof achievements>();
+  for (const item of achievements) {
+    if (!grouped.has(item.category)) {
+      grouped.set(item.category, []);
+      order.push(item.category);
+    }
+    grouped.get(item.category)!.push(item);
+  }
+
+  const rows: DefinitionRow[] = order.map((category) => ({
+    term: category,
+    definition: (
+      <ul className="space-y-4">
+        {grouped.get(category)!.map((item) => (
+          <li key={item.title}>
+            <p className="text-16 text-ink-strong">{item.title}</p>
+            <p className="prose mt-1 text-14 text-ink-secondary">
+              {item.description}
+            </p>
+          </li>
+        ))}
+      </ul>
+    ),
+  }));
+
   return (
-    <section id="achievements" className="section plate-group">
-      <Halftone
-        ink={1}
-        pitch="coarse"
-        className="right-[-8%] top-[22%] h-64 w-[42%] rounded-blob"
-      />
+    <section id="achievements" className="section">
+      <SectionLabel>06 / Highlights</SectionLabel>
+      <h2 className="mt-4 text-24">Highlights</h2>
 
-      <div className="above-plate">
-        <SectionHeader
-          kicker="chapter six"
-          title="Highlights"
-          subtitle="Measured outcomes from professional work, plus the projects that stretched the most."
-          spot="star"
-        />
+      <p className="prose mt-6 text-16">
+        What changed because of the work at both jobs, plus the projects that
+        taught me the most.
+      </p>
 
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {achievements.map((item, i) => (
-            <li key={item.title} className="h-full">
-              <InkReveal layer={i % 3} className="h-full">
-                <InkShape
-                  seed={item.title}
-                  ink={((i % 3) + 1) as 1 | 2 | 3}
-                  edgeInk={(((i + 2) % 3) + 1) as 1 | 2 | 3}
-                  pitch="fine"
-                  interactive
-                  className="flex h-full flex-col p-6"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <SpotIllustration
-                      name={SPOTS[hashSeed(item.title) % SPOTS.length]}
-                      className="h-12 w-12"
-                    />
-                    <span className="label-cap pt-1 text-right">{item.category}</span>
-                  </div>
-
-                  <h3 className="mt-5 text-lg leading-snug">{item.title}</h3>
-                  <p className="copy mt-2.5 text-sm">{item.description}</p>
-                </InkShape>
-              </InkReveal>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <DefinitionTable className="mt-12" rows={rows} />
     </section>
   );
 }
