@@ -1,12 +1,12 @@
 // ============================================================
-// SectionHeader — the page-opening of a picture book.
+// SectionHeader: the page-opening of a picture book.
 //
 // A naive spot illustration, the title set large in the display
 // face with a flat ink shape printed behind one word, and a single
 // picture-book line underneath. The heading is misregistered: a
 // ghost plate in one ink sits a couple of px off the live text.
 //
-// Left-aligned rather than centred — a centred heading over a
+// Left-aligned rather than centred. A centred heading over a
 // generous cream margin reads as a slide deck, and the brief wants
 // a printed page.
 // ============================================================

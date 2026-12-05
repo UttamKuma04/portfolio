@@ -1,9 +1,9 @@
 // ============================================================
-// InkShape — a hand-cut gouache shape, not a card.
+// InkShape: a hand-cut gouache shape, not a card.
 //
 // Two modes, one primitive:
 //
-// ── mode="cut" (default) — a CONTAINER that holds type.
+// ── mode="cut" (default). A CONTAINER that holds type.
 //    Three plates, in print order:
 //      1. __screen  a halftone of one ink, offset one way; this is
 //                   the plate that overprints the page behind it
@@ -17,9 +17,9 @@
 //    The silhouette comes from an irregular border-radius (each
 //    corner a different radius on each axis) rather than an SVG
 //    path, which means no measurement, no ResizeObserver, and no
-//    layout shift — the shape is exactly the content's own box.
+//    layout shift. The shape is exactly the content's own box.
 //
-// ── mode="blob" — a free DECORATIVE plate, no content.
+// ── mode="blob": a free DECORATIVE plate, no content.
 //    A seeded organic path in a fixed viewBox, stretched to its
 //    container. Distortion is welcome here; these are the shapes
 //    that are meant to cross each other and overprint.
@@ -45,7 +45,7 @@ const RADIUS: Record<(typeof CUTS)[number], string> = {
 
 interface InkShapeProps {
   children?: ReactNode;
-  /** Stable per shape — same cut, tilt and register every render. */
+  /** Stable per shape, same cut, tilt and register every render. */
   seed: string;
   mode?: "cut" | "blob";
   /** Ink of the halftone screen plate (cut) or the fill (blob). */
@@ -59,7 +59,7 @@ interface InkShapeProps {
   screen?: boolean;
   /** Re-register on hover. Off for static shapes. */
   interactive?: boolean;
-  /** Flat ink instead of a screen — for small shapes with no type. */
+  /** Flat ink instead of a screen, for small shapes with no type. */
   flat?: boolean;
   /** Faint speckled gaps, as if the drum were low on ink. */
   uneven?: boolean;

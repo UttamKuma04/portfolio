@@ -1,5 +1,5 @@
 // ============================================================
-// Certifications — a sheet of stamps.
+// Certifications: a sheet of stamps.
 //
 // Each credential is a hand-cut shape with the seal illustration
 // and the year set as a small painted numeral. The grid cycles
@@ -22,7 +22,7 @@ export default function Certifications() {
         <SectionHeader
           kicker="chapter five"
           title="Credentials"
-          subtitle="Verified coursework across Python, Django, cloud and containers."
+          subtitle="Completed coursework in Python, Django, AWS and containers."
           spot="stamp"
         />
 

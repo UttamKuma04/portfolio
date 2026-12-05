@@ -1,11 +1,11 @@
 // ============================================================
-// SpotIllustration — naive flat spot art, one per section.
+// SpotIllustration: naive flat spot art, one per section.
 //
 // Rules these all follow, which is what keeps them reading as a
 // set rather than as clipart:
 //
 //  * SHAPE FIRST. Blocks, circles and straight-sided slabs. No
-//    outlines-everywhere, no detail, no line art — cut paper.
+//    outlines-everywhere, no detail, no line art, cut paper.
 //  * 2-3 INKS, FLAT. Every fill is one of the three inks or a
 //    halftone of one. No gradients, no tints by alpha.
 //  * DELIBERATE OVERLAP. Shapes are positioned to cross, and each
@@ -39,7 +39,7 @@ const I3 = "var(--ink-3-p)";
 
 /** Every painted shape overprints whatever ink is already down.
     `mixBlendMode` is typed as a union of literal keywords, so the
-    custom property has to go through `unknown` — the value is only
+    custom property has to go through `unknown`. The value is only
     ever resolved by CSS, which is exactly where --overprint flips
     from multiply (cream stock) to screen (black stock). */
 const op = { mixBlendMode: "var(--overprint)" } as unknown as React.CSSProperties;
@@ -97,7 +97,7 @@ const SPOTS: Record<SpotName, () => JSX.Element> = {
     </>
   ),
 
-  // A stack of slabs, fanned — books, or layers of a stack.
+  // A stack of slabs, fanned, books, or layers of a stack.
   stack: () => (
     <>
       <rect x="20" y="78" width="82" height="20" rx="3" fill={I2} style={op} transform="rotate(2.6 61 88)" />

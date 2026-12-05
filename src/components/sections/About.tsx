@@ -1,5 +1,5 @@
 // ============================================================
-// About — two hand-cut shapes and a details list.
+// About: two hand-cut shapes and a details list.
 //
 // The summary shape gets the widest measure on the page, capped at
 // 68ch, because it is the only long-form reading on the site. The
@@ -41,7 +41,7 @@ export default function About() {
         <SectionHeader
           kicker="chapter one"
           title="About"
-          subtitle="Backend systems, built to hold up in production."
+          subtitle="Backend systems, and what happens when traffic arrives."
           spot="stack"
         />
 
@@ -61,10 +61,10 @@ export default function About() {
               <InkShape seed="looking-for" ink={1} edgeInk={2} interactive className="p-7">
                 <h3 className="mb-4 text-2xl">What I am looking for</h3>
                 <p className="copy">
-                  SDE and backend engineering roles where deep Python expertise
-                  meets system design &mdash; high-throughput API systems,
-                  AI-integrated pipelines and production-grade infrastructure
-                  with measurable impact.
+                  An SDE or backend role where I own the API design and the
+                  data flow behind it. I want to keep working on Python
+                  services, pipelines that move a lot of rows, and the
+                  infrastructure around them.
                 </p>
               </InkShape>
             </InkReveal>

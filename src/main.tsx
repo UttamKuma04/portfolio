@@ -1,5 +1,5 @@
 // ============================================================
-// main.tsx — React entry point
+// main.tsx: React entry point
 // ============================================================
 import React from "react";
 import ReactDOM from "react-dom/client";

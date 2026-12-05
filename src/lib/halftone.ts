@@ -1,5 +1,5 @@
 // ============================================================
-// halftone.ts — the screen's vocabulary.
+// halftone.ts: the screen's vocabulary.
 //
 // Types and geometry live here rather than alongside the
 // components so the component modules export components and

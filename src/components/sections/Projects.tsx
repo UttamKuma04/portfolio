@@ -1,5 +1,5 @@
 // ============================================================
-// Projects — each entry is a book spread, not a card in a grid.
+// Projects: each entry is a book spread, not a card in a grid.
 //
 // The two-up grid is gone. Every project now gets a full-width
 // row with an oversized painted numeral, a flat ink shape printed
@@ -10,7 +10,7 @@
 // This is the one layout change in the pass, and it is the point
 // of the brief: the old uniform grid was the generic-portfolio
 // shape the aesthetic is trying to get away from. The content per
-// project is identical — title, subtitle, blurb, three features,
+// project is identical, title, subtitle, blurb, three features,
 // stack, links.
 // ============================================================
 import { useMemo, useState } from "react";
@@ -23,7 +23,7 @@ import type { SpotName } from "../ink";
 import { hashSeed, tilt } from "../../lib/press";
 
 // A naive spot per project category, chosen from the set rather
-// than drawn per project — ten illustrations, one visual family.
+// than drawn per project, ten illustrations, one visual family.
 const SPOT_BY_INDEX: SpotName[] = [
   "server",
   "signal",
@@ -55,7 +55,7 @@ export default function Projects() {
         <SectionHeader
           kicker="chapter four"
           title="Projects"
-          subtitle="Monitoring, data review, CRM, proctoring and commerce — each built end to end. Two are live; the rest ship with source."
+          subtitle="Monitoring, data review, CRM, proctoring, pharmacy and commerce. Four are live; the rest ship with source."
           spot="server"
         />
 
@@ -85,7 +85,7 @@ export default function Projects() {
             const flip = index % 2 === 1;
             // Pink or yellow only, never blue. The title sits ON this
             // plate in the darkest overprint, which measures 5.05:1
-            // over pink and 9.43:1 over yellow — but only 2.43:1 over
+            // over pink and 9.43:1 over yellow. But only 2.43:1 over
             // blue. Blue is a fine plate to print, just not one to
             // print words on in light mode.
             const plateInk = hashSeed(project.title) % 2 === 0 ? 1 : 3;

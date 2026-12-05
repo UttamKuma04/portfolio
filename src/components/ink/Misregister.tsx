@@ -1,5 +1,5 @@
 // ============================================================
-// Misregister — the paper went through the drum a hair off.
+// Misregister: the paper went through the drum a hair off.
 //
 // Renders the same run of text twice: a ghost plate in one ink,
 // pushed 1-3px off true, and the real text on top in its own
@@ -25,7 +25,7 @@ interface MisregisterProps {
   children: ReactNode;
   /** Which ink the out-of-register ghost plate prints in. */
   ink?: Ink;
-  /** Stable string — decides which of the five offset slots is used. */
+  /** Stable string, decides which of the five offset slots is used. */
   seed: string;
   /** Element to render. Inline-block by default so the ghost can box. */
   as?: "span" | "div" | "h1" | "h2" | "h3" | "p";

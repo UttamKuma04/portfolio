@@ -1,10 +1,10 @@
 // ============================================================
-// inkClass.ts — the literal class tables.
+// inkClass.ts: the literal class tables.
 //
 // Every table in this file exists for one reason. Tailwind
 // tree-shakes `@layer components` by scanning SOURCE TEXT for
-// class names, so a class assembled at runtime —
-// `ht-${ink}-${pitch}`, `chip-${n}`, `reg-${slot}` — is invisible
+// class names, so a class assembled at runtime , 
+// `ht-${ink}-${pitch}`, `chip-${n}`, `reg-${slot}`, is invisible
 // to it and the rule is dropped from the production build.
 //
 // That failure is silent and nasty: the element still renders, it

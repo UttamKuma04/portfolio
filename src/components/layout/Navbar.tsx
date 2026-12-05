@@ -1,12 +1,12 @@
 // ============================================================
-// Navbar — a printed strip across the head of the sheet.
+// Navbar: a printed strip across the head of the sheet.
 //
 // Transparent over the hero, then the stock colour plus a halftone
 // rule once scrolled. No backdrop blur: a blurred translucent bar
 // is the one gesture that would read as glass rather than paper.
 //
 // The active link is marked by a flat ink plate underneath it, not
-// by a colour change — the ink is the indicator, which is how a
+// by a colour change. The ink is the indicator, which is how a
 // printed page would do it.
 // ============================================================
 import { useState, useEffect } from "react";
@@ -68,7 +68,7 @@ export default function Navbar() {
                 className="nav-link"
                 style={{ ["--chip-tilt" as string]: `${tilt(link.to, 1.2)}deg` }}
               >
-                {/* Plate first, label above it — the ink marks the
+                {/* Plate first, label above it. The ink marks the
                     current section instead of recolouring the word. */}
                 <span aria-hidden="true" className="nav-link__plate" />
                 <span className="relative">{link.label}</span>

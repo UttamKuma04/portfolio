@@ -4,7 +4,7 @@
 
 /* ============================================================
    The printed layer.
-   Colour lives in styles/ink.css; this file is only mechanics —
+   Colour lives in styles/ink.css; this file is only mechanics , 
    how ink sits on stock, how plates slip out of register, how a
    halftone screen is applied, and how a pass through the drum
    reveals a layer. Nothing here names a colour.
@@ -23,7 +23,7 @@
     background-color: var(--stock);
     color: var(--text-body);
     font-family: Nunito, system-ui, sans-serif;
-    /* 1.65 — inside the 1.6-1.7 band the brief asks for. */
+    /* 1.65: inside the 1.6-1.7 band the brief asks for. */
     line-height: 1.65;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -57,7 +57,7 @@
     color: var(--op-123); /* 9.43:1 */
   }
   /* On black stock the yellow plate is the light value, so the run
-     has to knock back OUT to the stock colour (9.66:1) — reusing the
+     has to knock back OUT to the stock colour (9.66:1), reusing the
      light-mode pairing here would land at 1.69:1. */
   .dark ::selection {
     background: var(--ink-3-p);
@@ -78,7 +78,7 @@
      Sections set `isolation: isolate`, and so does anything with a
      transform (every .ink-pass reveal, every tilted chip). A blend
      only reaches back as far as the nearest isolated group, and an
-     isolated group starts with a TRANSPARENT backdrop — so:
+     isolated group starts with a TRANSPARENT backdrop, so:
 
        * plate crossing plate  -> genuinely overprints. Pink over
          blue prints plum. This is the payoff, and it is why the
@@ -153,7 +153,7 @@
      Each element picks a slot (a-e) from ink.css, so the drift
      varies element to element instead of the whole page sliding
      the same way. 1-3px, and only ever on a duplicated layer or
-     a decorative plate — never on the live text itself.
+     a decorative plate, never on the live text itself.
      ══════════════════════════════════════════════════════════ */
   .reg-a { --reg-x: var(--reg-a);   --reg-y: var(--reg-a-y); }
   .reg-b { --reg-x: var(--reg-b);   --reg-y: var(--reg-b-y); }
@@ -182,12 +182,12 @@
   }
 
   /* ══════════════════════════════════════════════════════════
-     5. STAMPED CHIP — skills and tech. Flat ink block, hand-cut
+     5. STAMPED CHIP, skills and tech. Flat ink block, hand-cut
      silhouette, slightly rotated, label printed a touch off.
      ------------------------------------------------------------
      HOVER: a chip carries a label, so it must NOT swap its fill
      for a halftone (see the rule in section 2). Instead it does
-     the other two things a press does — the second-ink plate
+     the other two things a press does. The second-ink plate
      behind it slides to the opposite side of the register, and
      the chip itself nudges a pixel. Fill and label colour never
      change, so the contrast pairing is fixed by construction.
@@ -210,7 +210,7 @@
   /* TWO PLATES, ONE OUT OF REGISTER.
      The chip's own background is the under-plate; __fill is the
      top plate, offset 2px, and the label rides on __fill. Paint
-     order does the work — no blend mode is involved, so the
+     order does the work. No blend mode is involved, so the
      label's ground is always exactly one flat ink and its
      contrast is fixed by construction rather than by luck.
 
@@ -248,7 +248,7 @@
 
   /* Each variant is one flat ink for the label to sit on. Labels are
      set in the darkest overprint on cream and knocked out to the
-     stock colour on black — both measured, never guessed. */
+     stock colour on black, both measured, never guessed. */
   .chip-1 {
     background-color: var(--op-13); /* pink x yellow, the exposed edge */
     --chip-ink: var(--ink-1-p);
@@ -270,7 +270,7 @@
   .dark .chip-3 { color: var(--stock); } /* 9.66:1 */
 
   /* Outline chip: the stock shows through, the edge is one ink.
-     An inset ring, not a drop shadow — it is an outline. */
+     An inset ring, not a drop shadow. It is an outline. */
   .chip-stock {
     background-color: var(--ink-3-p);
     --chip-ink: var(--stock);
@@ -281,7 +281,7 @@
   }
 
   /* ══════════════════════════════════════════════════════════
-     6. PRESS BUTTON — the same two-plate construction as a chip.
+     6. PRESS BUTTON. The same two-plate construction as a chip.
      No offset shadow, no lift. Hover and press re-register the
      plates: the top plate slides across the register and the
      under-plate's exposed edge jumps to the opposite corner, the
@@ -382,7 +382,7 @@
   }
 
   /* ══════════════════════════════════════════════════════════
-     6b. INK SHAPE — the card replacement. Three plates:
+     6b. INK SHAPE. The card replacement. Three plates:
        1. a halftone screen plate, offset one way
        2. the hand-cut stock shape (where all the type lives)
        3. a single-ink outline, offset the other way
@@ -403,7 +403,7 @@
     pointer-events: none;
   }
 
-  /* Plate 1 — the screen. Overprints the page, so where it crosses
+  /* Plate 1. The screen. Overprints the page, so where it crosses
      a section wash the two inks genuinely mix. */
   .ink-shape__screen {
     background-color: var(--stock);
@@ -413,13 +413,13 @@
     transform: translate(var(--reg-x, 3px), var(--reg-y, -3px));
   }
 
-  /* Plate 2 — hand-cut stock. Opaque: this is what guarantees the
+  /* Plate 2, hand-cut stock. Opaque: this is what guarantees the
      type below it is judged against the paper and nothing else. */
   .ink-shape__ground {
     background-color: var(--stock);
   }
 
-  /* Plate 3 — the outline, out of register with the cut edge. */
+  /* Plate 3. The outline, out of register with the cut edge. */
   .ink-shape__edge {
     box-shadow: inset 0 0 0 2.5px var(--shape-edge, var(--ink-2-p));
     transform: translate(
@@ -450,7 +450,7 @@
   }
 
   /* ══════════════════════════════════════════════════════════
-     6c. NAV LINK — the current section is marked by a plate of
+     6c. NAV LINK. The current section is marked by a plate of
      ink sitting under the word, not by recolouring the word. The
      plate is a hand-cut shape that grows in from nothing, which
      is the only "animation" here that is not a register shift.
@@ -535,7 +535,7 @@
      another node. */
   /* Deliberately NOT `isolation: isolate`: an isolated group starts
      with a transparent backdrop, and multiply against transparent is
-     a no-op — the plate would print flat and never overprint the
+     a no-op. The plate would print flat and never overprint the
      section beneath it. Without isolation the z-index:-1 plate lands
      in the section's own group and mixes with the ink already there. */
   .ink-behind {
@@ -556,7 +556,7 @@
   }
   /* On cream the darkest overprint reads against the yellow plate at
      9.43:1. On black stock that same pairing collapses to 1.69:1,
-     because the plate is now the LIGHT value — so the word knocks
+     because the plate is now the LIGHT value. So the word knocks
      out to the stock colour instead (9.66:1). */
   .dark .ink-behind {
     color: var(--stock);
@@ -572,7 +572,7 @@
     line-height: 0.76;
     /* op-13 (pink x yellow), not bare pink: these numerals carry the
        spread order, so they are meaningful graphics and owe 3:1.
-       Pink on cream is 2.97:1 — it misses by a hair. */
+       Pink on cream is 2.97:1. It misses by a hair. */
     color: var(--op-13);
     mix-blend-mode: var(--overprint);
     opacity: var(--coverage);
@@ -597,7 +597,7 @@
   }
 
   /* ══════════════════════════════════════════════════════════
-     9. FIELDS — stock showing through a stamped ink edge.
+     9. FIELDS, stock showing through a stamped ink edge.
      ══════════════════════════════════════════════════════════ */
   .ink-field {
     width: 100%;
@@ -621,7 +621,7 @@
   }
 
   /* ══════════════════════════════════════════════════════════
-     10. RHYTHM — generous paper margins. Let the stock breathe.
+     10. RHYTHM, generous paper margins. Let the stock breathe.
      ══════════════════════════════════════════════════════════ */
   .section {
     position: relative;
@@ -644,7 +644,7 @@
   }
 
   /* ══════════════════════════════════════════════════════════
-     11. MOTION — printed, not animated.
+     11. MOTION, printed, not animated.
      Each .ink-pass element is one pass through the drum. The
      stagger is per INK LAYER (--layer 0|1|2), 80ms apart, so a
      group assembles ink by ink rather than item by item.
@@ -688,7 +688,7 @@
   }
 
   /* ══════════════════════════════════════════════════════════
-     12. MARQUEE — unchanged mechanic, printed edges.
+     12. MARQUEE, unchanged mechanic, printed edges.
      ══════════════════════════════════════════════════════════ */
   .marquee {
     display: flex;
@@ -704,7 +704,7 @@
   }
   /* Trimmed, not faded. The stops are HARD (each colour given the
      same start and end position), so this interpolates nothing and
-     there is no gradient anywhere on the page — the row simply ends
+     there is no gradient anywhere on the page. The row simply ends
      at a cut line, the way a printed strip would. */
   .marquee-mask {
     -webkit-mask-image: linear-gradient(to right, transparent 0 1.5%, #000 1.5% 98.5%, transparent 98.5% 100%);
@@ -713,7 +713,7 @@
 }
 
 /* ============================================================
-   RISO GRAIN — one coarse, blotchy noise plate over the whole
+   RISO GRAIN. One coarse, blotchy noise plate over the whole
    page. Fixed, so it reads as the paper's own tooth rather than
    something attached to the content. Never interactive.
    ============================================================ */
@@ -739,7 +739,7 @@
 }
 
 /* ============================================================
-   REDUCED MOTION — the press stops. Every plate is already down.
+   REDUCED MOTION. The press stops. Every plate is already down.
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

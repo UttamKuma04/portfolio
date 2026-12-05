@@ -1,9 +1,9 @@
 // ============================================================
-// Hero — the cover of the book.
+// Hero: the cover of the book.
 //
 // Three decorative ink plates cross behind the type: a pink blob,
 // a blue blob and a yellow screen band. They are positioned to
-// OVERLAP on purpose — that is where the page shows what three
+// OVERLAP on purpose. That is where the page shows what three
 // inks can do (pink x blue = plum, blue x yellow = green). Without
 // deliberate crossings the ink system is just three flat colours.
 //
@@ -81,9 +81,9 @@ export default function Hero() {
 
         <InkReveal layer={2} className="mt-7">
           <p className="copy max-w-copy text-lg">
-            I&rsquo;m a Python and Django developer building scalable backend
-            systems &mdash; high-throughput APIs, ETL pipelines and
-            AI-integrated services that hold up under load.
+            I'm a Python and Django developer. I've cut trade execution
+            latency 15%, moved ETL throughput up 30%, and built pipelines over
+            10,000+ company datasets.
           </p>
         </InkReveal>
 

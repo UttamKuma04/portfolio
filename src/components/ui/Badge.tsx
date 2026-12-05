@@ -1,5 +1,5 @@
 // ============================================================
-// Badge — a hand-stamped chip.
+// Badge: a hand-stamped chip.
 //
 // Flat ink block, hand-cut silhouette, tilted a degree or so, with
 // a second plate showing along two edges where the register slips.
@@ -9,7 +9,7 @@
 //
 // The label colour per ink is fixed in CSS and measured: op-123 on
 // pink is 5.05:1, stock on blue 6.16:1, op-123 on yellow 9.43:1.
-// Hover therefore never changes the fill — it only re-registers
+// Hover therefore never changes the fill. It only re-registers
 // the plates, because any halftone under a label would drop to
 // 2.4:1. See the rule at index.css §2.
 // ============================================================
@@ -34,7 +34,7 @@ export default function Badge({
   variant = "ink",
   icon,
 }: BadgeProps) {
-  // 1, 2 or 3 — spread across the three drums by the label itself.
+  // 1, 2 or 3, spread across the three drums by the label itself.
   const chosen = ink ?? (((hashSeed(label) % 3) + 1) as 1 | 2 | 3);
 
   const classes = [

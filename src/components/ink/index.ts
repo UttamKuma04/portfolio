@@ -4,7 +4,7 @@
 // layer should ever name a colour of its own.
 //
 //   GrainOverlay      the paper's tooth, once per page
-//   Halftone          dot screens — tints that are dots, not alpha
+//   Halftone          dot screens, tints that are dots, not alpha
 //   Misregister       text printed a hair out of register
 //   InkShape          hand-cut gouache shapes (containers + plates)
 //   SpotIllustration  naive flat spot art, 2-3 inks

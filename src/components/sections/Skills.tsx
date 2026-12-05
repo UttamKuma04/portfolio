@@ -1,5 +1,5 @@
 // ============================================================
-// Skills — two drifting rows of stamped chips, then the same
+// Skills: two drifting rows of stamped chips, then the same
 // stack grouped into hand-cut shapes.
 //
 // The marquee mechanic is unchanged (each track rendered twice and

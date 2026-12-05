@@ -1,11 +1,11 @@
 // ============================================================
-// Experience — a centred spine with shapes alternating left and
+// Experience: a centred spine with shapes alternating left and
 // right. The spine is a band of ink-2 dots rather than a 2px
 // line, and each node is a small flat ink disc.
 //
 // Achievements stay collapsed until the shape is hovered, which
 // keeps the spine scannable. On small screens (no hover) they are
-// always open, and focus-within opens them for keyboards — the
+// always open, and focus-within opens them for keyboards. The
 // behaviour is unchanged from before, only the surface is.
 // ============================================================
 import { FiMapPin, FiCalendar } from "react-icons/fi";
@@ -35,7 +35,7 @@ export default function Experience() {
         <SectionHeader
           kicker="chapter three"
           title="Experience"
-          subtitle="Production work across algorithmic trading, data engineering and AI-integrated backends. Hover a role to open its achievements."
+          subtitle="Two roles so far: algorithmic trading infrastructure, then data pipelines for a job platform. Hover a role to open its achievements."
           spot="signal"
         />
 
@@ -54,7 +54,7 @@ export default function Experience() {
                 <InkReveal key={exp.company} layer={index % 3}>
                   <div className="group relative">
                     {/* Spine node: a flat ink disc, hand-cut. Set in
-                        op-13, not bare pink — the node marks position
+                        op-13, not bare pink. The node marks position
                         on the timeline, so it owes 3:1 and pink on
                         cream is 2.98:1. */}
                     <div

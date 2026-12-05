@@ -1,5 +1,5 @@
 // ============================================================
-// InkReveal — the sheet going through the drum, one ink per pass.
+// InkReveal: the sheet going through the drum, one ink per pass.
 //
 // A Riso prints one colour at a time: the paper runs through,
 // picks up pink, runs through again for blue, again for yellow.
@@ -18,14 +18,14 @@
 //    continuous motion this aesthetic is trying not to have.
 //
 // prefers-reduced-motion is honoured in CSS (index.css §11) by
-// printing every plate immediately — nothing to disable in JS.
+// printing every plate immediately. Nothing to disable in JS.
 // ============================================================
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 interface InkRevealProps {
   children: ReactNode;
   /**
-   * Which drum pass this element rides. 0, 1 or 2 — the three inks.
+   * Which drum pass this element rides: 0, 1 or 2, the three inks.
    * Sections pass `index % 3` so a grid cycles through the passes.
    */
   layer?: number;
@@ -63,7 +63,7 @@ export default function InkReveal({
     const node = ref.current;
     if (!node) return;
 
-    // Already printed (no IntersectionObserver available) — nothing
+    // Already printed (no IntersectionObserver available). Nothing
     // to observe.
     if (typeof IntersectionObserver === "undefined") return;
 

@@ -1,5 +1,5 @@
 // ============================================================
-// Achievements — the highlights spread.
+// Achievements: the highlights spread.
 //
 // Hand-cut shapes with the category printed as a small letterspaced
 // label in one ink, and a star or signal spot illustration.
@@ -25,7 +25,7 @@ export default function Achievements() {
         <SectionHeader
           kicker="chapter six"
           title="Highlights"
-          subtitle="Measured outcomes from professional work, plus the projects that stretched the most."
+          subtitle="What changed because of the work at both jobs, plus the projects that taught me the most."
           spot="star"
         />
 

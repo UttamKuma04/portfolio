@@ -1,10 +1,10 @@
 // ============================================================
-// RotatingRole — types a role out, holds, deletes, moves on.
+// RotatingRole: types a role out, holds, deletes, moves on.
 //
 // Layout stability comes from an invisible sizer: a copy of the
 // longest role reserves the full width, and the live text is
 // absolutely positioned over it. So the line grows rightward from
-// a fixed origin and never reflows — which matters more now than
+// a fixed origin and never reflows. Which matters more now than
 // it did under monospace, because the display face is
 // proportional and the roles are different widths.
 //

@@ -1,5 +1,5 @@
 // ============================================================
-// Resume — the document, mounted on the page like a plate.
+// Resume: the document, mounted on the page like a plate.
 //
 // The feature-detect for inline PDF preview is unchanged: a HEAD
 // request confirms the file is really a PDF before an <object> is

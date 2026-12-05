@@ -1,5 +1,5 @@
 // ============================================================
-// BackToTop — a small stamped plate in the corner.
+// BackToTop: a small stamped plate in the corner.
 //
 // The entrance stays on an outer wrapper and the register nudge on
 // the inner button, so the two transforms never fight: a single

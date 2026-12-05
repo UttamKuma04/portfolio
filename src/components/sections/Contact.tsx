@@ -1,5 +1,5 @@
 // ============================================================
-// Contact — the back cover.
+// Contact: the back cover.
 //
 // The form logic is untouched: it posts to a Lambda Function URL
 // which sends via SES, so a message actually reaches the inbox.

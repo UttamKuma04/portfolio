@@ -1,5 +1,5 @@
 // ============================================================
-// press.ts — the deterministic randomness behind the imperfection.
+// press.ts: the deterministic randomness behind the imperfection.
 //
 // Everything irregular on this page (a blob's wobble, a shape's
 // rotation, which direction a plate slips out of register) is
@@ -23,7 +23,7 @@ export function hashSeed(text: string): number {
   return Math.abs(h) % 100000;
 }
 
-/** Linear congruential PRNG — small, fast, and reproducible. */
+/** Linear congruential PRNG, small, fast, and reproducible. */
 export function rng(seed: number): () => number {
   let s = (seed || 1) >>> 0;
   return () => {
@@ -34,7 +34,7 @@ export function rng(seed: number): () => number {
 
 /**
  * Rotation in the -1.5deg..1.5deg band the brief calls for, and
- * never exactly 0 — a shape sitting perfectly square reads as a
+ * never exactly 0. A shape sitting perfectly square reads as a
  * mistake once its neighbours are all slightly off.
  */
 export function tilt(seed: string, range = 1.5): number {

@@ -1,5 +1,5 @@
 // ============================================================
-// Reveal — kept as the name every section already imports, but it
+// Reveal: kept as the name every section already imports, but it
 // is now a press pass rather than an eased rise. See
 // components/ink/InkReveal.tsx for what actually happens.
 //

@@ -1,5 +1,5 @@
 /* ============================================================
-   ink.css — THE INK SYSTEM. The only file that names a colour.
+   ink.css. THE INK SYSTEM. The only file that names a colour.
    ------------------------------------------------------------
    A Risograph duplicator prints one spot ink per pass. This
    palette is three passes plus the stock, and nothing else:
@@ -17,17 +17,17 @@
 
 :root {
   /* ── THE PRESS: 3 spot inks + 1 stock ───────────────────── */
-  --ink-1: #ff5277; /* fluorescent pink — shapes, accents, never body copy */
-  --ink-2: #2a5fa8; /* medium blue      — the workhorse text ink */
-  --ink-3: #ffc12e; /* yellow           — shapes and halftone washes only */
-  --stock: #f4eee1; /* cream newsprint  — the paper */
+  --ink-1: #ff5277; /* fluorescent pink, shapes, accents, never body copy */
+  --ink-2: #2a5fa8; /* medium blue. The workhorse text ink */
+  --ink-3: #ffc12e; /* yellow, shapes and halftone washes only */
+  --stock: #f4eee1; /* cream newsprint. The paper */
 
   /* ── AS PRINTED (ink x stock). What the eye actually gets. ─ */
-  --ink-1-p: #f44d69; /* 2.98:1 on stock — decorative + large display only */
-  --ink-2-p: #285994; /* 6.18:1 on stock — AA at any size */
-  --ink-3-p: #f4b429; /* 1.59:1 on stock — decorative only, never text */
+  --ink-1-p: #f44d69; /* 2.98:1 on stock, decorative + large display only */
+  --ink-2-p: #285994; /* 6.18:1 on stock, AA at any size */
+  --ink-3-p: #f4b429; /* 1.59:1 on stock, decorative only, never text */
 
-  /* ── OVERPRINTS (ink x ink x stock) — measured, not guessed.
+  /* ── OVERPRINTS (ink x ink x stock), measured, not guessed.
      These are exactly what mix-blend-mode: multiply produces
      where two ink shapes cross. They are tokens as well as
      blends, so type can be SET in an overprint colour without
@@ -54,7 +54,7 @@
      screen (see .dark) because light ink on black stock adds. */
   --overprint: multiply;
   --coverage: 1;   /* drum ink coverage; dark mode knocks back to .85 */
-  --ht-pitch: 6px; /* halftone screen pitch — 4-8px holds under 400px */
+  --ht-pitch: 6px; /* halftone screen pitch. 4-8px holds under 400px */
 
   /* ── HALFTONE SCREENS (SVG <pattern>, 45deg) ──────────────
      A lighter value of an ink is a DOT SCREEN of that ink, not
@@ -64,7 +64,7 @@
   --ht-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Ccircle cx='1.5' cy='1.5' r='1.45' fill='%23285994'/%3E%3Ccircle cx='4.5' cy='4.5' r='1.45' fill='%23285994'/%3E%3C/svg%3E");
   --ht-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Ccircle cx='1.5' cy='1.5' r='1.45' fill='%23f4b429'/%3E%3Ccircle cx='4.5' cy='4.5' r='1.45' fill='%23f4b429'/%3E%3C/svg%3E");
 
-  /* Coarse screen for big washes — same ink, fewer bigger dots. */
+  /* Coarse screen for big washes, same ink, fewer bigger dots. */
   --ht-1-coarse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Ccircle cx='2.5' cy='2.5' r='2.1' fill='%23f44d69'/%3E%3Ccircle cx='7.5' cy='7.5' r='2.1' fill='%23f44d69'/%3E%3C/svg%3E");
   --ht-2-coarse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Ccircle cx='2.5' cy='2.5' r='2.1' fill='%23285994'/%3E%3Ccircle cx='7.5' cy='7.5' r='2.1' fill='%23285994'/%3E%3C/svg%3E");
   --ht-3-coarse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Ccircle cx='2.5' cy='2.5' r='2.1' fill='%23f4b429'/%3E%3Ccircle cx='7.5' cy='7.5' r='2.1' fill='%23f4b429'/%3E%3C/svg%3E");
@@ -74,7 +74,7 @@
   --ht-2-fine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Ccircle cx='1' cy='1' r='0.95' fill='%23285994'/%3E%3Ccircle cx='3' cy='3' r='0.95' fill='%23285994'/%3E%3C/svg%3E");
   --ht-3-fine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Ccircle cx='1' cy='1' r='0.95' fill='%23f4b429'/%3E%3Ccircle cx='3' cy='3' r='0.95' fill='%23f4b429'/%3E%3C/svg%3E");
 
-  /* ── RISO GRAIN: coarse feTurbulence — blotchy, not fine. ── */
+  /* ── RISO GRAIN: coarse feTurbulence, blotchy, not fine. ── */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.32' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E");
   --grain-opacity: 0.16;
   --grain-blend: multiply;
@@ -102,7 +102,7 @@
 }
 
 /* ============================================================
-   DARK MODE — black newsprint stock.
+   DARK MODE, black newsprint stock.
    NOT an inversion. The same three inks, pushed brighter and
    knocked back to 85% drum coverage. The one real change is
    --overprint: on black stock the inks are additive, so crossing
@@ -121,7 +121,7 @@
   --ink-3-p: #dcb752; /* 9.66:1 */
 
   /* Screen overprints: brighter where inks cross, as light adds.
-     Computed from the inks AT 85% COVERAGE, not from the raw inks —
+     Computed from the inks AT 85% COVERAGE, not from the raw inks , 
      the knock-back happens on the drum, before the second pass
      lands, so screening the raw values would overstate every
      crossing. scripts/ink-check.mjs derives these. */

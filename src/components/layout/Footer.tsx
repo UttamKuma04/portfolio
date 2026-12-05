@@ -1,5 +1,5 @@
 // ============================================================
-// Footer — the colophon. Three columns: identity, quick links,
+// Footer: the colophon. Three columns: identity, quick links,
 // connect, closed with a printed rule.
 // ============================================================
 import { FiGithub, FiLinkedin, FiMail, FiCode, FiArrowUp } from "react-icons/fi";
@@ -26,7 +26,7 @@ const CONNECT = [
 const TITLES = [
   "Backend Engineer",
   "Python & Django Developer",
-  "AI & Systems Enthusiast",
+  "LLM and OCR Integrations",
 ];
 
 export default function Footer() {

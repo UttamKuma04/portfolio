@@ -1,12 +1,12 @@
 // ============================================================
-// TechIcon — brand mark for a skill, printed in ONE of the three
+// TechIcon: brand mark for a skill, printed in ONE of the three
 // inks. Never in its brand colour.
 //
 // This is the single biggest thing a tech-stack section does to
 // break a spot-ink palette: 40-odd logos in their official hex
 // values (#3776AB, #F7DF1E, #44B78B, ...) is 40 extra inks, and
 // the press only has three. So the glyph takes `currentColor` and
-// inherits whatever ink the thing around it is printed in — the
+// inherits whatever ink the thing around it is printed in. The
 // chip's label colour, or the body ink in a list.
 //
 // The `color` / `dark` fields in the map below are KEPT rather
@@ -15,7 +15,7 @@
 // what makes the fallback choices below reviewable. They are
 // simply not applied any more.
 //
-// Roughly a third of the stack is a concept, not a product — OOP,
+// Roughly a third of the stack is a concept, not a product, OOP,
 // Caching, DSA, Load Balancing. Those have no logo and no brand
 // colour, so they use a considered Feather glyph.
 //

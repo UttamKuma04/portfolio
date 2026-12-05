@@ -1,5 +1,5 @@
 // ============================================================
-// Halftone — tints come from dots, never from alpha.
+// Halftone: tints come from dots, never from alpha.
 //
 // A Risograph has no 50% pink; it has pink dots with paper showing
 // between them. So every lighter value on this page is a dot
@@ -85,7 +85,7 @@ interface HalftoneProps {
 }
 
 /**
- * A screened plate. Decorative only — absolutely positioned, inert,
+ * A screened plate. Decorative only, absolutely positioned, inert,
  * and hidden from assistive tech. Size and place it with classes.
  */
 export default function Halftone({

@@ -1,5 +1,5 @@
 // ============================================================
-// ink-check.mjs — the press proof.
+// ink-check.mjs: the press proof.
 //
 // Reads the three inks and the stock out of src/styles/ink.css,
 // recomputes every derived value from first principles, and checks
@@ -10,7 +10,7 @@
 // Run this after changing --ink-1 / --ink-2 / --ink-3 / --stock.
 // It prints the hexes to paste back into the "as printed" and
 // "overprint" blocks, and it exits non-zero if any pairing the
-// site relies on has dropped below AA — which is easy to do,
+// site relies on has dropped below AA. Which is easy to do,
 // because the overprints move when the inks move.
 // ============================================================
 import { readFileSync } from "node:fs";
@@ -58,7 +58,7 @@ function token(selector, name) {
 }
 
 const light = {
-  label: "LIGHT — cream newsprint",
+  label: "LIGHT. Cream newsprint",
   stock: token(":root", "--stock"),
   inks: [token(":root", "--ink-1"), token(":root", "--ink-2"), token(":root", "--ink-3")],
   // On cream the ink subtracts; full drum coverage.
@@ -68,7 +68,7 @@ const light = {
 };
 
 const dark = {
-  label: "DARK — black newsprint",
+  label: "DARK, black newsprint",
   stock: token(".dark", "--stock"),
   inks: [token(".dark", "--ink-1"), token(".dark", "--ink-2"), token(".dark", "--ink-3")],
   // On black stock the ink adds, knocked back to 85% coverage.
@@ -141,7 +141,7 @@ for (const theme of [light, dark]) {
   // listed so nobody promotes it to an indicator by accident.
   console.log(
     `  note  ${contrast(p[0], stock).toFixed(2).padStart(6)}:1  ` +
-      `ink-1 plate on stock — DECORATIVE ONLY, never an indicator`
+      `ink-1 plate on stock, DECORATIVE ONLY, never an indicator`
   );
 
   console.log("\nWhy text never sits on a halftone screen:");

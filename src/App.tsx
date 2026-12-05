@@ -1,9 +1,9 @@
 // ============================================================
-// App.tsx — root shell, i.e. the sheet of stock.
+// App.tsx: root shell, i.e. the sheet of stock.
 //
 // Two page-level plates mount here rather than per section:
 //   HalftoneDefs  the <pattern> registry every inline SVG fills
-//                 from — one definition, re-inked by CSS variables
+//                 from: one definition, re-inked by CSS variables
 //                 in dark mode, instead of a copy per illustration.
 //   GrainOverlay  one fixed noise plate for the whole page.
 // ============================================================

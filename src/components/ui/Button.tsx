@@ -1,5 +1,5 @@
 // ============================================================
-// Button — two ink plates, one slightly out of register.
+// Button: two ink plates, one slightly out of register.
 //
 // The element's own background is the UNDER-plate, painted in the
 // overprint colour the two inks would actually make on press. The
